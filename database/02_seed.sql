@@ -1,4 +1,11 @@
-INSERT INTO produk (nama, harga) VALUES
-  ('Produk A', 10000),
-  ('Produk B', 25000),
-  ('Produk C', 50000);
+-- ==========================================
+-- ALERT · Seed data
+--
+-- Sengaja dikosongkan. Harga sewa dan spesifikasi alat belum
+-- diberikan klien (lihat DESIGN.md bagian 10). Angka contoh yang
+-- ditulis di sini akan terbaca sebagai data asli di katalog.
+-- Satu-satunya harga yang benar-benar disebut klien:
+--   Kompor + Gas = Rp 12.000
+--
+-- Diisi setelah data klien masuk, dipisah per kategori.
+-- ==========================================
