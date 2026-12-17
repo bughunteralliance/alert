@@ -31,6 +31,19 @@ services:
     networks:
       - app-net
 
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "5273:5173"             # 5173 host sudah dipakai taskflow-frontend
+    volumes:
+      - ./frontend:/app        # bind mount untuk HMR
+      - /app/node_modules      # node_modules milik container, jangan ditimpa host
+    depends_on:
+      - backend
+    networks:
+      - app-net
+
 volumes:
   mysql_data:
 
