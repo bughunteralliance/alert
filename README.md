@@ -55,7 +55,8 @@ alert/
 └─ database/
    ├─ 01_schema.sql         # DDL lengkap
    ├─ 02_seed.sql           # Data awal
-   └─ 03_uji_integritas.sql
+   ├─ 03_uji_integritas.sql
+   └─ 04_daniel_pembayaran.sql  # DDL payments & stock_movements (Daniel)
 ```
 
 ## Setup Development
@@ -151,6 +152,7 @@ Akses aplikasi di `http://localhost:5173`
 ### Modul Administrasi Pesanan & Pembayaran (Daniel)
 - **Tabel:** `payments`, `stock_movements`
 - **Halaman:** 07-10 (Inbox, Detail & DP, Serah Terima, Pengembalian)
+- **DDL:** `database/04_daniel_pembayaran.sql`
 
 ### Modul Persediaan & Data Master (Vico)
 - **Tabel:** `items`, `locations`, `stocks`, `damaged_items`
