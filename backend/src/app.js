@@ -1,13 +1,22 @@
 const express = require("express");
 const errorHandler = require("./middleware/errorHandler");
 
+const katalog = require("./modules/katalog");
+// const pesanan     = require("./modules/pesanan");
+// const persediaan  = require("./modules/persediaan");
+// const operasional = require("./modules/operasional");
+
 const app = express();
 app.use(express.json());
 
-app.use("/api/katalog", require("./modules/katalog/routes"));
-//app.use("/api/pesanan", require("./modules/pesanan/routes"));
-//app.use("/api/persediaan", require("./modules/persediaan/routes"));
-//app.use("/api/operasional", require("./modules/operasional/routes"));
+// ===== Katalog (Alung) =====
+// Publik: halaman 01 Katalog dan 02 Detail Alat terbuka tanpa login.
+// Data alat diambil dari items.service milik Persediaan, bukan query langsung.
+app.use("/api/catalog", katalog.catalog);
+
+// ===== Pesanan (Daniel) =====
+// ===== Persediaan (Vico) =====
+// ===== Operasional (Aang) =====
 
 app.use(errorHandler); // harus paling bawah
 
