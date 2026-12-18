@@ -1,0 +1,139 @@
+/* Gaya halaman 06 Login staf dan halaman placeholder staf.
+
+   Kerangka mandiri: satu kartu di tengah, latar --brand dengan motif kontur
+   seperti hero katalog. Semua target sentuh minimal 44px (DESIGN.md 11). */
+
+.login-halaman {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 20px;
+  background-color: var(--brand);
+  background-image: repeating-radial-gradient(
+    ellipse at 85% 15%,
+    transparent 0 14px,
+    rgb(255 255 255 / 0.08) 14px 15px
+  );
+}
+
+.login-kotak {
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 28px 24px 22px;
+}
+
+.login-merek {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.login-merek b {
+  font: 700 24px/1 var(--head);
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+
+.login-kotak h1 {
+  font-size: 34px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.login-status,
+.login-info {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+.login-info strong {
+  color: var(--ink);
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-block: 14px 6px;
+}
+
+.login-bidang {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login-bidang label {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.login-bidang input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-kecil);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.login-galat {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-kecil);
+  background: var(--warn);
+  color: var(--wi);
+  font-size: 15px;
+}
+
+.login-tombol {
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  border-radius: var(--radius-kecil);
+  background: var(--btn);
+  color: var(--bt);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.login-tombol:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.login-tombol:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.login-kembali {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.login-kembali:hover {
+  color: var(--ink);
+}
+
+.login-kotak code {
+  font-size: 14px;
+  color: var(--ink);
+  word-break: break-all;
+}

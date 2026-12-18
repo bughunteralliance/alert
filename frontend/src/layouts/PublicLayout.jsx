@@ -29,11 +29,10 @@ export default function PublicLayout({ children }) {
               <small>segera hadir</small>
             </span>
 
-            {/* Halaman 06 Login Staf belum dibuat. */}
-            <span className="menu-segera" aria-disabled="true">
+            {/* Halaman 06 Login staf */}
+            <NavLink to="/login" className="menu-tautan">
               Login staf
-              <small>segera hadir</small>
-            </span>
+            </NavLink>
           </nav>
         </div>
       </header>
