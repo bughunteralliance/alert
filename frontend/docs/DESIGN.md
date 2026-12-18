@@ -144,7 +144,7 @@ Di halaman stok (11) dan detail alat (02) titik diperluas ke enam status dengan 
 | 03 | Form pesanan | `/pesan` | Publik | Formulir, tabel alat, ringkasan | Validasi, tanpa alat dari katalog |
 | 04 | Pesanan terkirim | `/pesan/terkirim` | Publik | Kode pesanan besar, ringkasan | Muncul sekali |
 | 05 | Cek status | `/cek` | Publik | Input kode, garis waktu 5 langkah | Belum isi, memuat, kode salah, terlalu banyak percobaan |
-| 06 | Login staf | `/login` | Mandiri | Dua input, pesan galat umum | Salah password, terkunci 5 menit, sesi habis |
+| 06 | Login staf | `/login` | Mandiri | Dua input, pesan galat umum | Username atau password salah, sesi habis |
 | 07 | Daftar pesanan | `/admin/pesanan` | Staf | Tabel + tab status | Kosong, memuat (5 baris skeleton), galat, penyegaran 30 detik |
 | 08 | Detail dan konfirmasi | `/admin/pesanan/:kode` | Staf | Tabel ketersediaan per toko, keputusan, DP | Sudah dikonfirmasi, stok tidak cukup, DP belum masuk |
 | 09 | Serah terima | `/admin/keluar` | Staf | Checklist kelengkapan, pembayaran | Kode tidak ditemukan, sudah diserahkan |
