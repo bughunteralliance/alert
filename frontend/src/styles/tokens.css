@@ -1,0 +1,81 @@
+/* Token ALERT, dari DESIGN.md bagian 2 dan 3.
+   Dua set: terang dan gelap. Gelap aktif otomatis mengikuti perangkat,
+   atau dipaksa lewat atribut data-theme pada <html>. */
+
+:root {
+  /* Warna terang */
+  --brand: #2a3a30;
+  --bg: #f2f5f0;
+  --surface: #ffffff;
+  --ink: #1c2921;
+  --muted: #56675c;
+  --line: #d3dcd3;
+  --sage: #9fb8a5;
+  --sel: #e3ece4;
+  --btn: #2a3a30;
+  --bt: #ffffff;
+  --ok: #4f9d69;
+  --alert: #f26a21;
+  --off: #8a968e;
+  --warn: #f6efd9;
+  --wi: #5c4a14;
+
+  /* Teks di atas --brand */
+  --on-brand: #f4f7f3;
+
+  /* Tipografi */
+  --head: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Kerangka */
+  --lebar: 1120px;
+  --sisi: 20px;
+  --radius: 14px;
+  --radius-kecil: 10px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a251e;
+    --surface: #263429;
+    --ink: #eef3ee;
+    --muted: #a6b8ab;
+    --line: #3b4f42;
+    --sel: #2f4436;
+    --btn: #d6e5d9;
+    --bt: #1c2921;
+    --warn: #3a3519;
+    --wi: #eadfae;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #1a251e;
+  --surface: #263429;
+  --ink: #eef3ee;
+  --muted: #a6b8ab;
+  --line: #3b4f42;
+  --sel: #2f4436;
+  --btn: #d6e5d9;
+  --bt: #1c2921;
+  --warn: #3a3519;
+  --wi: #eadfae;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f2f5f0;
+  --surface: #ffffff;
+  --ink: #1c2921;
+  --muted: #56675c;
+  --line: #d3dcd3;
+  --sel: #e3ece4;
+  --btn: #2a3a30;
+  --bt: #ffffff;
+  --warn: #f6efd9;
+  --wi: #5c4a14;
+  color-scheme: light;
+}
