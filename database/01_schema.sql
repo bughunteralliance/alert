@@ -134,6 +134,9 @@ CREATE TABLE IF NOT EXISTS customers (
 --     nomor urut memungkinkan siapa pun membuka pesanan orang lain dengan
 --     mencoba angka berikutnya. Format `ALT-` + 6 karakter mengikuti
 --     DESIGN.md bagian 10.
+--     Format itu TIDAK dipaksakan lewat CHECK: ERD tidak memintanya, dan
+--     DDL tidak boleh lebih ketat dari rancangan yang sudah disepakati.
+--     Penjagaannya ada di kode pembuat kode pesanan, bukan di database.
 --   * `booking_status` hanya berisi lima nilai. Daftar ini sama dengan
 --     ERD, Tugas 6, dan README. Tahap kerja staf (serah terima,
 --     pengembalian) TIDAK menambah status; keduanya dicatat sebagai
@@ -183,8 +186,5 @@ CREATE TABLE IF NOT EXISTS bookings (
     )
   ),
   CONSTRAINT chk_booking_dates CHECK (rental_end >= rental_start),
-  CONSTRAINT chk_booking_code_fmt CHECK (
-    booking_code COLLATE utf8mb4_bin REGEXP '^ALT-[A-Z0-9]{6}$'
-  ),
   CONSTRAINT chk_booking_amounts CHECK (penalty_amount >= 0 AND total_amount >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
