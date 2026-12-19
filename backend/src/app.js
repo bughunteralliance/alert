@@ -32,6 +32,10 @@ app.use(
 // Data alat diambil dari items.service milik Persediaan, bukan query langsung.
 app.use("/api/catalog", katalog.catalog);
 
+// Pelanggan: form halaman 03 juga publik, tanpa login.
+// Tanpa baris ini, tabel customers tidak bisa diisi siapa pun.
+app.use("/api/customers", katalog.customers);
+
 // ===== Operasional (Aang) =====
 // Autentikasi staf: login, logout, cek sesi (halaman 06).
 app.use("/api/auth", autentikasi.autentikasi);
