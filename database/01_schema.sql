@@ -125,3 +125,66 @@ CREATE TABLE IF NOT EXISTS customers (
     customer_type = 'Perorangan' OR organization_name IS NOT NULL
   )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- bookings: satu pesanan sewa, milik satu pelanggan.
+--
+-- Catatan rancangan:
+--   * `booking_code` adalah kunci acak yang dipakai pelanggan untuk cek
+--     status tanpa login (halaman 04 dan 05). Sengaja BUKAN nomor urut:
+--     nomor urut memungkinkan siapa pun membuka pesanan orang lain dengan
+--     mencoba angka berikutnya. Format `ALT-` + 6 karakter mengikuti
+--     DESIGN.md bagian 10.
+--   * `booking_status` hanya berisi lima nilai. Daftar ini sama dengan
+--     ERD, Tugas 6, dan README. Tahap kerja staf (serah terima,
+--     pengembalian) TIDAK menambah status; keduanya dicatat sebagai
+--     `pickup_date` dan `actual_return_date`.
+--   * `penalty_amount` dipisah dari `total_amount` supaya denda bisa
+--     dihitung ulang saat pengembalian tanpa merusak nilai sewa awal.
+--
+-- FOREIGN KEY YANG SENGAJA BELUM DIPASANG:
+--   `pickup_location_id` seharusnya menunjuk ke `locations(location_id)`,
+--   tetapi tabel itu milik modul Persediaan dan belum dibuat. Selama belum
+--   ada, kolom ini berdiri sendiri: isinya tidak divalidasi database.
+--   Kalau `01_schema.sql` dijalankan dengan FK itu, SELURUH file gagal dan
+--   database tidak pernah ter-init. Tambahkan setelah `locations` ada:
+--
+--     ALTER TABLE bookings
+--       ADD CONSTRAINT fk_bookings_locations
+--       FOREIGN KEY (pickup_location_id) REFERENCES locations(location_id)
+--       ON UPDATE CASCADE ON DELETE RESTRICT;
+--
+CREATE TABLE IF NOT EXISTS bookings (
+  booking_id         INT AUTO_INCREMENT PRIMARY KEY,
+  booking_code       VARCHAR(12)   NOT NULL,
+  customer_id        INT           NOT NULL,
+  pickup_location_id INT           NOT NULL,  -- FK menyusul, lihat catatan di atas
+  confirmed_by       INT           NULL,
+  booking_date       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  rental_start       DATE          NOT NULL,
+  rental_end         DATE          NOT NULL,
+  pickup_date        DATE          NULL,
+  actual_return_date DATE          NULL,
+  penalty_amount     DECIMAL(12,2) NOT NULL DEFAULT 0,
+  booking_status     VARCHAR(50)   NOT NULL,
+  total_amount       DECIMAL(12,2) NOT NULL,
+  UNIQUE KEY uq_bookings_code (booking_code),
+  KEY idx_bookings_customer (customer_id),
+  KEY idx_bookings_status (booking_status),
+  KEY idx_bookings_rental (rental_start, rental_end),
+  CONSTRAINT fk_bookings_customers FOREIGN KEY (customer_id)
+    REFERENCES customers(customer_id)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_bookings_users FOREIGN KEY (confirmed_by)
+    REFERENCES users(user_id)
+    ON UPDATE CASCADE ON DELETE SET NULL,
+  CONSTRAINT chk_booking_status CHECK (
+    booking_status IN (
+      'Menunggu Konfirmasi', 'Terkonfirmasi', 'Aktif', 'Selesai', 'Dibatalkan'
+    )
+  ),
+  CONSTRAINT chk_booking_dates CHECK (rental_end >= rental_start),
+  CONSTRAINT chk_booking_code_fmt CHECK (
+    booking_code COLLATE utf8mb4_bin REGEXP '^ALT-[A-Z0-9]{6}$'
+  ),
+  CONSTRAINT chk_booking_amounts CHECK (penalty_amount >= 0 AND total_amount >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
