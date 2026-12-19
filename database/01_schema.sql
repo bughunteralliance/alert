@@ -71,6 +71,7 @@ CREATE TABLE IF NOT EXISTS roles (
 -- password_hash menyimpan hash bcrypt (bcryptjs), bukan password asli.
 -- Tidak ada kolom penguncian akun: login gagal cukup menampilkan pesan
 -- "username atau password salah" sesuai DESIGN.md.
+-- Wajib dibuat setelah `roles` karena punya FOREIGN KEY ke sana.
 CREATE TABLE IF NOT EXISTS users (
   user_id        INT AUTO_INCREMENT PRIMARY KEY,
   role_id        INT          NOT NULL,
@@ -88,4 +89,39 @@ CREATE TABLE IF NOT EXISTS users (
   CONSTRAINT chk_users_username CHECK (TRIM(username) <> ''),
   CONSTRAINT chk_users_full_name CHECK (TRIM(full_name) <> ''),
   CONSTRAINT chk_users_password CHECK (TRIM(password_hash) <> '')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- customers: pelanggan penyewa, perorangan maupun instansi.
+--
+-- Catatan rancangan:
+--   * Tanpa FOREIGN KEY keluar. Tabel ini adalah ujung atas hierarki;
+--     yang menunjuk ke sini adalah `bookings.customer_id`, bukan
+--     sebaliknya. Jadi tabel ini aman dijalankan lebih dulu.
+--   * `phone` UNIQUE karena admin mencari pesanan lewat nomor WhatsApp
+--     saat pelanggan kehilangan kode pesanan (wireframe 04). Satu nomor
+--     = satu pelanggan. Nomor ganda membuat pencarian ambigu.
+--   * `customer_type` VARCHAR + CHECK, bukan ENUM, mengikuti ERD dan
+--     Tugas 6. Gaya yang sama dipakai `chk_items_unit` di atas.
+--   * `chk_customers_org_name` mencegah baris Instansi/Organisasi tanpa
+--     nama instansi. Tanpa ini, tagihan tidak punya nama badan yang
+--     bisa ditagih.
+--   * Tanpa `updated_at`. ERD tidak memintanya, dan kolom yang tidak ada
+--     di rancangan tidak boleh dikarang.
+CREATE TABLE IF NOT EXISTS customers (
+  customer_id       INT AUTO_INCREMENT PRIMARY KEY,
+  customer_name     VARCHAR(100) NOT NULL,
+  phone             VARCHAR(20)  NOT NULL,
+  customer_type     VARCHAR(20)  NOT NULL DEFAULT 'Perorangan',
+  organization_name VARCHAR(150) NULL,
+  address           VARCHAR(255) NULL,
+  created_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_customers_phone (phone),
+  CONSTRAINT chk_customers_name     CHECK (TRIM(customer_name) <> ''),
+  CONSTRAINT chk_customers_phone    CHECK (TRIM(phone) <> ''),
+  CONSTRAINT chk_customers_type     CHECK (
+    customer_type IN ('Perorangan', 'Instansi', 'Organisasi')
+  ),
+  CONSTRAINT chk_customers_org_name CHECK (
+    customer_type = 'Perorangan' OR organization_name IS NOT NULL
+  )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
