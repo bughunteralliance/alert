@@ -91,6 +91,164 @@ CREATE TABLE IF NOT EXISTS users (
   CONSTRAINT chk_users_password CHECK (TRIM(password_hash) <> '')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+<<<<<<< HEAD
+-- ==========================================
+-- Tabel pendukung modul Operasional.
+-- Menurut pembagian di README, sebagian tabel ini milik modul lain
+-- (bookings milik Pesanan, stocks milik Persediaan, payments milik
+-- Administrasi Pesanan). Untuk sementara dibuat di sini supaya antrean
+-- cuci/packing dan laporan bisa berjalan dan diuji. Saat modul lain
+-- masuk, definisi ini yang dipakai bersama dan tidak diduplikasi.
+-- ==========================================
+
+-- locations: toko/gudang. Nama masih placeholder karena data asli
+-- belum diberikan klien.
+CREATE TABLE IF NOT EXISTS locations (
+  location_id   INT AUTO_INCREMENT PRIMARY KEY,
+  location_name VARCHAR(80)  NOT NULL,
+  address       VARCHAR(150) NULL,
+  is_active     TINYINT(1)   NOT NULL DEFAULT 1,
+  created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
+                              ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_locations_name (location_name),
+  CONSTRAINT chk_locations_name CHECK (TRIM(location_name) <> '')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- stocks: jumlah unit per alat per lokasi per status.
+-- Enam status mengikuti DESIGN.md bagian 4: ready, cuci, packing,
+-- tersewa, dialokasikan, rusak.
+CREATE TABLE IF NOT EXISTS stocks (
+  stock_id    INT AUTO_INCREMENT PRIMARY KEY,
+  item_id     INT         NOT NULL,
+  location_id INT         NOT NULL,
+  status      VARCHAR(20) NOT NULL DEFAULT 'ready',
+  qty         INT         NOT NULL DEFAULT 0,
+  created_at  DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP
+                            ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_stocks_item_location_status (item_id, location_id, status),
+  KEY idx_stocks_status (status),
+  CONSTRAINT fk_stocks_item FOREIGN KEY (item_id) REFERENCES items(item_id)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_stocks_location FOREIGN KEY (location_id) REFERENCES locations(location_id)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT chk_stocks_status CHECK (
+    status IN ('ready', 'cuci', 'packing', 'tersewa', 'dialokasikan', 'rusak')
+  ),
+  CONSTRAINT chk_stocks_qty CHECK (qty >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- bookings: pesanan. Data pelanggan ditulis langsung di sini karena
+-- tabel `customers` belum ada. Akan dipisah saat modul Pesanan masuk.
+CREATE TABLE IF NOT EXISTS bookings (
+  booking_id     INT AUTO_INCREMENT PRIMARY KEY,
+  booking_code   VARCHAR(10)   NOT NULL,
+  customer_name  VARCHAR(100)  NOT NULL,
+  customer_phone VARCHAR(20)   NOT NULL,
+  rental_start   DATE          NOT NULL,
+  rental_end     DATE          NOT NULL,
+  status         VARCHAR(20)   NOT NULL DEFAULT 'menunggu',
+  total_amount   DECIMAL(12,2) NOT NULL DEFAULT 0,
+  created_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP
+                                 ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_bookings_code (booking_code),
+  KEY idx_bookings_status (status),
+  CONSTRAINT chk_bookings_code CHECK (
+    booking_code COLLATE utf8mb4_bin REGEXP '^ALT-[A-Z0-9]{6}$'
+  ),
+  CONSTRAINT chk_bookings_status CHECK (
+    status IN ('menunggu', 'teralokasi', 'dikonfirmasi', 'diserahkan',
+               'kembali', 'selesai', 'dibatalkan')
+  ),
+  CONSTRAINT chk_bookings_tanggal CHECK (rental_end >= rental_start),
+  CONSTRAINT chk_bookings_total CHECK (total_amount >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- booking_details: alat per pesanan.
+CREATE TABLE IF NOT EXISTS booking_details (
+  detail_id     INT AUTO_INCREMENT PRIMARY KEY,
+  booking_id    INT           NOT NULL,
+  item_id       INT           NOT NULL,
+  qty           INT           NOT NULL,
+  price_per_day DECIMAL(12,2) NOT NULL,
+  UNIQUE KEY uq_booking_details (booking_id, item_id),
+  CONSTRAINT fk_booking_details_booking FOREIGN KEY (booking_id) REFERENCES bookings(booking_id)
+    ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_booking_details_item FOREIGN KEY (item_id) REFERENCES items(item_id)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT chk_booking_details_qty CHECK (qty > 0),
+  CONSTRAINT chk_booking_details_harga CHECK (price_per_day >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- stock_movements: riwayat perpindahan dan perubahan status unit.
+CREATE TABLE IF NOT EXISTS stock_movements (
+  movement_id      INT AUTO_INCREMENT PRIMARY KEY,
+  item_id          INT         NOT NULL,
+  from_location_id INT         NULL,
+  to_location_id   INT         NULL,
+  qty              INT         NOT NULL,
+  movement_type    VARCHAR(20) NOT NULL,
+  note             VARCHAR(150) NULL,
+  created_by       INT         NULL,
+  created_at       DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_movements_item (item_id),
+  KEY idx_movements_created (created_at),
+  CONSTRAINT fk_movements_item FOREIGN KEY (item_id) REFERENCES items(item_id)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_movements_from FOREIGN KEY (from_location_id) REFERENCES locations(location_id)
+    ON UPDATE CASCADE ON DELETE SET NULL,
+  CONSTRAINT fk_movements_to FOREIGN KEY (to_location_id) REFERENCES locations(location_id)
+    ON UPDATE CASCADE ON DELETE SET NULL,
+  CONSTRAINT fk_movements_user FOREIGN KEY (created_by) REFERENCES users(user_id)
+    ON UPDATE CASCADE ON DELETE SET NULL,
+  CONSTRAINT chk_movements_qty CHECK (qty > 0),
+  CONSTRAINT chk_movements_type CHECK (
+    movement_type IN ('masuk', 'keluar', 'kembali', 'cuci', 'packing', 'pindah', 'rusak')
+  )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- payments: DP, pelunasan, dan denda per pesanan.
+CREATE TABLE IF NOT EXISTS payments (
+  payment_id   INT AUTO_INCREMENT PRIMARY KEY,
+  booking_id   INT           NOT NULL,
+  payment_type VARCHAR(20)   NOT NULL,
+  amount       DECIMAL(12,2) NOT NULL,
+  paid_at      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  note         VARCHAR(150)  NULL,
+  created_at   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_payments_booking_type (booking_id, payment_type),
+  KEY idx_payments_paid_at (paid_at),
+  CONSTRAINT fk_payments_booking FOREIGN KEY (booking_id) REFERENCES bookings(booking_id)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT chk_payments_type CHECK (payment_type IN ('dp', 'pelunasan', 'denda')),
+  CONSTRAINT chk_payments_amount CHECK (amount >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- damaged_items: barang rusak yang menunggu keputusan penanganan
+-- (halaman 16 dan dialog 13b).
+CREATE TABLE IF NOT EXISTS damaged_items (
+  damage_id   INT AUTO_INCREMENT PRIMARY KEY,
+  item_id     INT          NOT NULL,
+  location_id INT          NOT NULL,
+  qty         INT          NOT NULL,
+  description VARCHAR(150) NULL,
+  status      VARCHAR(20)  NOT NULL DEFAULT 'dicuci',
+  reported_by INT          NULL,
+  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
+                            ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_damaged_status (status),
+  CONSTRAINT fk_damaged_item FOREIGN KEY (item_id) REFERENCES items(item_id)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_damaged_location FOREIGN KEY (location_id) REFERENCES locations(location_id)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_damaged_user FOREIGN KEY (reported_by) REFERENCES users(user_id)
+    ON UPDATE CASCADE ON DELETE SET NULL,
+  CONSTRAINT chk_damaged_qty CHECK (qty > 0),
+  CONSTRAINT chk_damaged_status CHECK (status IN ('dicuci', 'diperbaiki', 'dibuang'))
+=======
 -- customers: pelanggan penyewa, perorangan maupun instansi.
 --
 -- Catatan rancangan:
@@ -124,4 +282,5 @@ CREATE TABLE IF NOT EXISTS customers (
   CONSTRAINT chk_customers_org_name CHECK (
     customer_type = 'Perorangan' OR organization_name IS NOT NULL
   )
+>>>>>>> 53a40cbf66d76f788dad781eac25f85ee4535eb9
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

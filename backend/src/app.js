@@ -4,9 +4,11 @@ const errorHandler = require("./middleware/errorHandler");
 
 const katalog = require("./modules/katalog");
 const autentikasi = require("./modules/autentikasi");
+const operasional = require("./modules/operasional");
+const users = require("./modules/operasional/users.routes");
+const roles = require("./modules/operasional/roles.routes");
 // const pesanan     = require("./modules/pesanan");
 // const persediaan  = require("./modules/persediaan");
-// const operasional = require("./modules/operasional");
 
 const app = express();
 app.use(express.json());
@@ -35,6 +37,13 @@ app.use("/api/catalog", katalog.catalog);
 // ===== Operasional (Aang) =====
 // Autentikasi staf: login, logout, cek sesi (halaman 06).
 app.use("/api/auth", autentikasi.autentikasi);
+
+// Antrean cuci, antrean packing, dan laporan (halaman 12-14).
+app.use("/api/operasional", operasional.operasional);
+
+// Resource mentah untuk admin: daftar akun staf dan peran.
+app.use("/api/users", users);
+app.use("/api/roles", roles);
 
 // ===== Pesanan (Daniel) =====
 // ===== Persediaan (Vico) =====
