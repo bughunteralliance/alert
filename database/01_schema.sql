@@ -278,49 +278,92 @@ CREATE TABLE IF NOT EXISTS booking_details (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
--- stock_movements: riwayat perpindahan dan perubahan status unit.
+-- stock_movements: riwayat unit keluar/masuk per pesanan (halaman 08-10).
+--
+-- PENYIMPANGAN DISENGAJA DARI ERD: bentuk awal ERD hanya mencatat
+-- perpindahan antar lokasi (from_location_id, to_location_id). Modul
+-- pesanan butuh satu baris per kejadian serah terima/pengembalian dengan
+-- booking_id, arah, kondisi unit, dan waktu kejadian, sehingga kolomnya
+-- diganti. `location_id` = lokasi unit yang keluar/masuk. Jangan diubah
+-- tanpa mengubah stock-movements.service.js sekaligus.
 CREATE TABLE IF NOT EXISTS stock_movements (
-  movement_id      INT AUTO_INCREMENT PRIMARY KEY,
-  item_id          INT         NOT NULL,
-  from_location_id INT         NULL,
-  to_location_id   INT         NULL,
-  qty              INT         NOT NULL,
-  movement_type    VARCHAR(20) NOT NULL,
-  note             VARCHAR(150) NULL,
-  created_by       INT         NULL,
-  created_at       DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  movement_id    INT AUTO_INCREMENT PRIMARY KEY,
+  booking_id     INT         NULL,
+  item_id        INT         NOT NULL,
+  location_id    INT         NOT NULL,
+  movement_type  VARCHAR(20) NOT NULL,
+  direction      VARCHAR(10) NOT NULL,
+  qty            INT         NOT NULL,
+  item_condition VARCHAR(20) NOT NULL DEFAULT 'baik',
+  moved_at       DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  note           VARCHAR(255) NULL,
+  recorded_by    INT         NULL,
+  created_at     DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at     DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP
+                               ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_movements_booking (booking_id),
   KEY idx_movements_item (item_id),
-  KEY idx_movements_created (created_at),
+  KEY idx_movements_location (location_id),
+  KEY idx_movements_type (movement_type),
+  KEY idx_movements_moved_at (moved_at),
+  CONSTRAINT fk_movements_booking FOREIGN KEY (booking_id) REFERENCES bookings(booking_id)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
   CONSTRAINT fk_movements_item FOREIGN KEY (item_id) REFERENCES items(item_id)
     ON UPDATE CASCADE ON DELETE RESTRICT,
-  CONSTRAINT fk_movements_from FOREIGN KEY (from_location_id) REFERENCES locations(location_id)
-    ON UPDATE CASCADE ON DELETE SET NULL,
-  CONSTRAINT fk_movements_to FOREIGN KEY (to_location_id) REFERENCES locations(location_id)
-    ON UPDATE CASCADE ON DELETE SET NULL,
-  CONSTRAINT fk_movements_user FOREIGN KEY (created_by) REFERENCES users(user_id)
+  CONSTRAINT fk_movements_location FOREIGN KEY (location_id) REFERENCES locations(location_id)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_movements_user FOREIGN KEY (recorded_by) REFERENCES users(user_id)
     ON UPDATE CASCADE ON DELETE SET NULL,
   CONSTRAINT chk_movements_qty CHECK (qty > 0),
   CONSTRAINT chk_movements_type CHECK (
-    movement_type IN ('masuk', 'keluar', 'kembali', 'cuci', 'packing', 'pindah', 'rusak')
+    movement_type IN ('alokasi', 'serah_terima', 'pengembalian', 'rusak', 'hilang', 'penyesuaian')
+  ),
+  CONSTRAINT chk_movements_direction CHECK (direction IN ('keluar', 'masuk')),
+  CONSTRAINT chk_movements_condition CHECK (
+    item_condition IN ('baik', 'rusak_ringan', 'rusak_berat', 'hilang')
   )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
--- payments: DP, pelunasan, dan denda per pesanan.
+-- payments: DP, pelunasan, dan denda per pesanan (halaman 08-10).
+--
+-- PENYIMPANGAN DISENGAJA DARI ERD: ERD hanya punya payment_type, amount,
+-- paid_at, dan note. Modul pesanan menambah method, status, proof_ref,
+-- recorded_by, dan updated_at untuk mencatat pembayaran yang belum lunas
+-- serta siapa yang mencatatnya. Tidak ada UNIQUE (booking_id, payment_type):
+-- satu pesanan bisa punya lebih dari satu baris untuk tipe yang sama
+-- (misalnya denda bertahap atau DP ulang setelah gagal). Duplikasi dijaga
+-- di payments.service.js. Kolom payment_type dan amount tetap dipertahankan
+-- karena laporan operasional (operasional.service.js) membacanya.
 CREATE TABLE IF NOT EXISTS payments (
   payment_id   INT AUTO_INCREMENT PRIMARY KEY,
   booking_id   INT           NOT NULL,
   payment_type VARCHAR(20)   NOT NULL,
   amount       DECIMAL(12,2) NOT NULL,
-  paid_at      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  note         VARCHAR(150)  NULL,
+  method       VARCHAR(20)   NOT NULL DEFAULT 'tunai',
+  status       VARCHAR(20)   NOT NULL DEFAULT 'menunggu',
+  proof_ref    VARCHAR(100)  NULL,
+  paid_at      DATETIME      NULL,
+  note         VARCHAR(255)  NULL,
+  recorded_by  INT           NULL,
   created_at   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_payments_booking_type (booking_id, payment_type),
+  updated_at   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP
+                             ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_payments_booking (booking_id),
+  KEY idx_payments_type (payment_type),
+  KEY idx_payments_status (status),
   KEY idx_payments_paid_at (paid_at),
   CONSTRAINT fk_payments_booking FOREIGN KEY (booking_id) REFERENCES bookings(booking_id)
     ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_payments_user FOREIGN KEY (recorded_by) REFERENCES users(user_id)
+    ON UPDATE CASCADE ON DELETE SET NULL,
   CONSTRAINT chk_payments_type CHECK (payment_type IN ('dp', 'pelunasan', 'denda')),
-  CONSTRAINT chk_payments_amount CHECK (amount >= 0)
+  CONSTRAINT chk_payments_method CHECK (method IN ('tunai', 'transfer', 'qris')),
+  CONSTRAINT chk_payments_status CHECK (
+    status IN ('menunggu', 'lunas', 'gagal', 'dibatalkan')
+  ),
+  CONSTRAINT chk_payments_amount CHECK (amount > 0),
+  CONSTRAINT chk_payments_paid CHECK (status <> 'lunas' OR paid_at IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
