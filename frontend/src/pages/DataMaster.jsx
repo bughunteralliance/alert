@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import StaffLayout from "../layouts/StaffLayout";
 import { api, formatRupiah, kirim } from "../api/persediaan";
+import "./Persediaan.css";
 
 function StatusAktif({ aktif }) {
   return (

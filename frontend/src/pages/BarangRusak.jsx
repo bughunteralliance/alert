@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import StaffLayout from "../layouts/StaffLayout";
 import { api, formatTanggal, kirim } from "../api/persediaan";
+import "./Persediaan.css";
 
 const TINDAKAN = [
   { value: "perbaiki", label: "Perbaiki" },

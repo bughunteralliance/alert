@@ -3,6 +3,7 @@ import StaffLayout from "../layouts/StaffLayout";
 import Halftone from "../components/Halftone";
 import { STATUS_STOK } from "../components/statusStok";
 import { api, kirim } from "../api/persediaan";
+import "./Persediaan.css";
 
 const STATUS_LABEL = Object.fromEntries(STATUS_STOK.map((s) => [s.key, s.label]));
 
