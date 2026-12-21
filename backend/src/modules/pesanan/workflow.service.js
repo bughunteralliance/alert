@@ -32,6 +32,17 @@ exports.recordDp = async (data) =>
   });
 
 // Halaman 09: catat unit yang diserahkan + pembayaran pelunasan.
+//
+// TODO: menunggu stocks.service dari modul persediaan. Sebelum unit keluar,
+// ketersediaan harus dicek dan stok dikurangi, misalnya:
+//   stocks.checkAvailable({ itemId, locationId, qty })
+//   stocks.adjust({ itemId, locationId, status: "tersewa", delta: -qty, conn })
+// Jangan query tabel stocks langsung dari modul ini (AGENTS.md Bagian 6).
+//
+// TODO: menunggu bookings.service dari modul katalog untuk menandai pesanan
+// aktif dan mencatat tanggal ambil, misalnya:
+//   bookings.updateStatus(bookingId, "Aktif", conn)
+//   bookings.recordPickup(bookingId, pickupDate, conn)
 exports.recordHandover = async ({ bookingId, items, payment, recordedBy }) =>
   withTransaction(async (conn) => {
     const createdMovements = [];
@@ -74,6 +85,16 @@ exports.recordHandover = async ({ bookingId, items, payment, recordedBy }) =>
   });
 
 // Halaman 10: perbandingan kelengkapan + denda (bila ada).
+//
+// TODO: menunggu stocks.service dan damaged-items.service dari modul persediaan.
+// Unit yang kembali harus menambah stok (ready/cuci) dan barang rusak/hilang
+// dicatat, misalnya:
+//   stocks.adjust({ itemId, locationId, status: "cuci", delta: qty, conn })
+//   damagedItems.create({ itemId, locationId, qty, damageNote, conn })
+//
+// TODO: menunggu bookings.service dari modul katalog untuk menutup pesanan:
+//   bookings.recordReturn(bookingId, { actualReturnDate, penaltyAmount }, conn)
+//   bookings.updateStatus(bookingId, "Selesai", conn)
 exports.recordReturn = async ({ bookingId, items, denda, recordedBy }) =>
   withTransaction(async (conn) => {
     const createdMovements = [];

@@ -1,9 +1,10 @@
-// Yang sudah ada: service pembayaran, pergerakan stok, dan alur kerja halaman 07-10.
-// routes dipasang di app.js sebagai /api/pesanan.
+// Modul pesanan (Daniel): administrasi pesanan, pembayaran, dan pergerakan unit.
+// Router dipasang di app.js sebagai /api/payments dan /api/stock-movements.
 
 module.exports = {
-  routes: require("./routes"),
-  payments: require("./payments.service"),
-  stockMovements: require("./stock-movements.service"),
+  payments: require("./payments.routes"),
+  stockMovements: require("./stock-movements.routes"),
+  paymentsService: require("./payments.service"),
+  stockMovementsService: require("./stock-movements.service"),
   workflow: require("./workflow.service"),
 };

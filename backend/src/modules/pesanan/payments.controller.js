@@ -1,14 +1,13 @@
-// modules/pesanan/controller.js
+// modules/pesanan/payments.controller.js
+// Endpoint pembayaran pesanan: DP, pelunasan, denda, dan inbox halaman 07.
+// Semua handler async dan meneruskan galat ke error handler global (next(err)).
+
 const payments = require("./payments.service");
 const movements = require("./stock-movements.service");
-const workflow = require("./workflow.service");
 
 const PAYMENT_TYPES = payments.constants.TYPES;
 const PAYMENT_STATUSES = payments.constants.STATUSES;
 const PAYMENT_METHODS = payments.constants.METHODS;
-const MOVEMENT_TYPES = movements.constants.TYPES;
-const DIRECTIONS = movements.constants.DIRECTIONS;
-const CONDITIONS = movements.constants.CONDITIONS;
 
 function badRequest(message) {
   const err = new Error(message);
@@ -35,12 +34,6 @@ function parseAmount(value, label = "amount", allowZero = false) {
   return Math.round(n * 100) / 100;
 }
 
-function parseQty(value, label = "qty") {
-  const n = Number(value);
-  if (!Number.isInteger(n) || n <= 0) throw badRequest(`${label} harus bilangan bulat > 0`);
-  return n;
-}
-
 function parseOptionalEnum(value, allowed, label) {
   if (value === undefined || value === null || value === "") return undefined;
   return parseEnum(value, allowed, label);
@@ -54,20 +47,6 @@ function parseEnum(value, allowed, label, fallback) {
   const text = String(value);
   if (!allowed.includes(text)) throw badRequest(`${label} tidak valid`);
   return text;
-}
-
-function normalizeItems(value) {
-  if (!Array.isArray(value) || value.length === 0) {
-    throw badRequest("items wajib berupa array dan tidak kosong");
-  }
-  return value.map((item, index) => ({
-    itemId: parseId(item?.itemId, `items[${index}].itemId`),
-    locationId: parseId(item?.locationId, `items[${index}].locationId`),
-    qty: parseQty(item?.qty, `items[${index}].qty`),
-    condition: parseEnum(item?.condition, CONDITIONS, `items[${index}].condition`, "baik"),
-    note: item?.note ?? null,
-    movedAt: item?.movedAt ?? null,
-  }));
 }
 
 function handleDbError(err, next, fkMessage) {
@@ -106,6 +85,11 @@ const emptyMovementSummary = (bookingId) => ({
 });
 
 // --- Halaman 07: Inbox ---
+// TODO: menunggu bookings.service dari modul katalog. Inbox sekarang hanya
+// memuat booking yang sudah punya pembayaran/movement, dan belum menampilkan
+// kode pesanan, nama pelanggan, tanggal sewa, atau status booking.
+// Bentuk yang diharapkan: listForInbox({ status }) ->
+//   [{ id, code, customerName, status, rentalStart, rentalEnd, totalAmount }]
 exports.listInbox = async (_req, res, next) => {
   try {
     const [paymentRows, movementRows] = await Promise.all([
@@ -179,7 +163,8 @@ exports.createPayment = async (req, res, next) => {
       proofRef: req.body?.proofRef ?? null,
       paidAt: req.body?.paidAt ?? (status === "lunas" ? new Date() : null),
       note: req.body?.note ?? null,
-      recordedBy: req.body?.recordedBy ?? null,
+      // Pencatat diambil dari sesi, bukan dari body (bisa dipalsukan klien).
+      recordedBy: req.session.user.id,
     });
     res.status(201).json({ data: created });
   } catch (err) { handleDbError(err, next, "bookingId tidak ditemukan"); }
@@ -194,7 +179,6 @@ exports.updatePayment = async (req, res, next) => {
     if (req.body?.proofRef !== undefined) patch.proofRef = req.body.proofRef;
     if (req.body?.paidAt !== undefined) patch.paidAt = req.body.paidAt;
     if (req.body?.note !== undefined) patch.note = req.body.note;
-    if (req.body?.recordedBy !== undefined) patch.recordedBy = req.body.recordedBy;
 
     const updated = await payments.update(parseId(req.params.id, "payment_id"), patch);
     if (!updated) return next(notFound("Pembayaran tidak ditemukan"));
@@ -202,110 +186,20 @@ exports.updatePayment = async (req, res, next) => {
   } catch (err) { handleDbError(err, next, "Data pembayaran tidak valid"); }
 };
 
-// --- Stock movements ---
-exports.listMovements = async (req, res, next) => {
-  try {
-    const bookingId = req.query.bookingId ? parseId(req.query.bookingId, "bookingId") : undefined;
-    const itemId = req.query.itemId ? parseId(req.query.itemId, "itemId") : undefined;
-    const locationId = req.query.locationId ? parseId(req.query.locationId, "locationId") : undefined;
-    const type = parseOptionalEnum(req.query.type, MOVEMENT_TYPES, "type");
-    const direction = parseOptionalEnum(req.query.direction, DIRECTIONS, "direction");
-    res.json({ data: await movements.list({ bookingId, itemId, locationId, type, direction }) });
-  } catch (err) { next(err); }
-};
-
-exports.getMovementSummary = async (req, res, next) => {
-  try {
-    const bookingId = parseId(req.query.bookingId, "bookingId");
-    res.json({ data: await movements.summaryByBooking(bookingId) });
-  } catch (err) { next(err); }
-};
-
-exports.getMovement = async (req, res, next) => {
-  try {
-    const row = await movements.findById(parseId(req.params.id, "movement_id"));
-    if (!row) return next(notFound("Pergerakan stok tidak ditemukan"));
-    res.json({ data: row });
-  } catch (err) { next(err); }
-};
-
-exports.createMovement = async (req, res, next) => {
-  try {
-    const created = await movements.create({
-      bookingId: req.body?.bookingId !== undefined && req.body?.bookingId !== null
-        ? parseId(req.body.bookingId, "bookingId")
-        : null,
-      itemId: parseId(req.body?.itemId, "itemId"),
-      locationId: parseId(req.body?.locationId, "locationId"),
-      type: parseEnum(req.body?.type, MOVEMENT_TYPES, "type"),
-      direction: parseEnum(req.body?.direction, DIRECTIONS, "direction"),
-      qty: parseQty(req.body?.qty, "qty"),
-      condition: parseEnum(req.body?.condition, CONDITIONS, "condition", "baik"),
-      movedAt: req.body?.movedAt ?? null,
-      note: req.body?.note ?? null,
-      recordedBy: req.body?.recordedBy ?? null,
-    });
-    res.status(201).json({ data: created });
-  } catch (err) { handleDbError(err, next, "itemId atau locationId tidak valid"); }
-};
-
-// --- Halaman 08: Detail & DP ---
+// --- Halaman 08: DP masuk ---
 exports.recordDp = async (req, res, next) => {
   try {
-    const created = await workflow.recordDp({
+    const created = await payments.create({
       bookingId: parseId(req.body?.bookingId, "bookingId"),
+      type: "dp",
       amount: parseAmount(req.body?.amount, "amount"),
       method: parseEnum(req.body?.method, PAYMENT_METHODS, "method", "tunai"),
+      status: "lunas",
       proofRef: req.body?.proofRef ?? null,
-      paidAt: req.body?.paidAt ?? null,
+      paidAt: req.body?.paidAt ?? new Date(),
       note: req.body?.note ?? null,
-      recordedBy: req.body?.recordedBy ?? null,
+      recordedBy: req.session.user.id,
     });
     res.status(201).json({ data: created });
   } catch (err) { handleDbError(err, next, "bookingId tidak ditemukan"); }
-};
-
-// --- Halaman 09: Serah terima ---
-exports.recordHandover = async (req, res, next) => {
-  try {
-    const payment = req.body?.payment || {};
-    const result = await workflow.recordHandover({
-      bookingId: parseId(req.body?.bookingId, "bookingId"),
-      items: normalizeItems(req.body?.items),
-      recordedBy: req.body?.recordedBy ?? null,
-      payment: {
-        amount: parseAmount(payment.amount, "payment.amount"),
-        method: parseEnum(payment.method, PAYMENT_METHODS, "payment.method", "tunai"),
-        proofRef: payment.proofRef ?? null,
-        paidAt: payment.paidAt ?? null,
-        note: payment.note ?? null,
-      },
-    });
-    res.status(201).json({ data: result });
-  } catch (err) { handleDbError(err, next, "bookingId, itemId, atau locationId tidak valid"); }
-};
-
-// --- Halaman 10: Pengembalian dan denda ---
-exports.recordReturn = async (req, res, next) => {
-  try {
-    const raw = req.body?.denda;
-    let denda = null;
-    if (raw && raw.amount !== undefined && raw.amount !== null && raw.amount !== "") {
-      denda = {
-        amount: parseAmount(raw.amount, "denda.amount", true),
-        method: parseEnum(raw.method, PAYMENT_METHODS, "denda.method", "tunai"),
-        proofRef: raw.proofRef ?? null,
-        paidAt: raw.paidAt ?? null,
-        note: raw.note ?? null,
-      };
-    }
-
-    const result = await workflow.recordReturn({
-      bookingId: parseId(req.body?.bookingId, "bookingId"),
-      items: normalizeItems(req.body?.items),
-      denda,
-      recordedBy: req.body?.recordedBy ?? null,
-    });
-    res.status(201).json({ data: result });
-  } catch (err) { handleDbError(err, next, "bookingId, itemId, atau locationId tidak valid"); }
 };

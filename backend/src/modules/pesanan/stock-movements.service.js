@@ -116,7 +116,8 @@ exports.create = async (data, conn = pool) => {
       data.direction,
       data.qty,
       data.condition || "baik",
-      data.movedAt ?? null,
+      // moved_at NOT NULL di database, jadi null harus diganti waktu sekarang.
+      data.movedAt ?? new Date(),
       data.note ?? null,
       data.recordedBy ?? null,
     ]
