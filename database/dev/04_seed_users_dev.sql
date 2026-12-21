@@ -11,9 +11,11 @@
 --
 -- File ini ada di subfolder `database/dev/` supaya TIDAK ikut dijalankan
 -- otomatis oleh entrypoint MySQL. Jalankan manual setelah 01_schema.sql
--- dan 02_seed.sql:
+-- dan 02_seed.sql. Nilai DB_PASS dimuat dari .env, jangan ditulis
+-- di file ini:
 --
---   cmd /c "docker compose exec -T db mysql --default-character-set=utf8mb4 -u root -pRahasiaTeteng alert_db < database\dev\04_seed_users_dev.sql"
+--   docker compose exec -T db mysql --default-character-set=utf8mb4 \
+--     -u root -p"$DB_PASS" alert_db < database/dev/04_seed_users_dev.sql
 --
 -- Hapus akun percobaan dengan:  DELETE FROM users WHERE username = 'admin';
 -- ==========================================

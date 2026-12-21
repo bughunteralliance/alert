@@ -76,6 +76,12 @@ CREATE TABLE IF NOT EXISTS roles (
 -- Tidak ada kolom penguncian akun: login gagal cukup menampilkan pesan
 -- "username atau password salah" sesuai DESIGN.md.
 -- Wajib dibuat setelah `roles` karena punya FOREIGN KEY ke sana.
+--
+-- PENYIMPANGAN DISENGAJA DARI ERD: `is_active` tidak ada di ERD, tetapi
+-- dipakai autentikasi.service.js dan users.service.js untuk menonaktifkan
+-- akun tanpa menghapus riwayatnya. Kolom `full_name` juga tetap memakai
+-- nama itu, bukan `name` seperti di ERD, karena sudah dipakai kode dan seed
+-- yang berjalan. Jangan diubah tanpa mengubah ketiga berkas itu sekaligus.
 CREATE TABLE IF NOT EXISTS users (
   user_id        INT AUTO_INCREMENT PRIMARY KEY,
   role_id        INT          NOT NULL,
@@ -241,6 +247,13 @@ CREATE TABLE IF NOT EXISTS bookings (
 -- Bentuk kolom dari ERD.sql yang disepakati tim. Tabel ini belum ada
 -- di branch mana pun, jadi DDL-nya diturunkan langsung dari ERD.
 -- `location_id` = lokasi asal unit yang dipesan.
+--
+-- Kenapa ON DELETE RESTRICT, bukan CASCADE seperti pola tabel anak biasa:
+-- `payments` juga menunjuk `bookings` dengan RESTRICT. Kalau detailnya
+-- CASCADE tapi pembayarannya RESTRICT, menghapus satu pesanan bisa berhasil
+-- di satu sisi dan gagal di sisi lain, dan tebakannya membingungkan.
+-- Sistem ini mencatat uang, jadi penghapusan pesanan harus disengaja:
+-- hapus pembayaran dan detailnya lebih dulu, baru pesanannya.
 CREATE TABLE IF NOT EXISTS booking_details (
   detail_id    INT AUTO_INCREMENT PRIMARY KEY,
   booking_id   INT           NOT NULL,
@@ -253,7 +266,7 @@ CREATE TABLE IF NOT EXISTS booking_details (
   KEY idx_details_item (item_id),
   CONSTRAINT fk_details_booking FOREIGN KEY (booking_id)
     REFERENCES bookings(booking_id)
-    ON UPDATE CASCADE ON DELETE CASCADE,
+    ON UPDATE CASCADE ON DELETE RESTRICT,
   CONSTRAINT fk_details_item FOREIGN KEY (item_id)
     REFERENCES items(item_id)
     ON UPDATE CASCADE ON DELETE RESTRICT,
