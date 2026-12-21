@@ -1,8 +1,9 @@
 # Dependencies
 node_modules/
-package-lock.json
 
 # Environment variables
+# .env berisi nilai rahasia, jangan di-commit.
+# .env.example justru wajib di-commit: itu contoh variabel yang dibutuhkan.
 .env
 .env.local
 .env.*.local

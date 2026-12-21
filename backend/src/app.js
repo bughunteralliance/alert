@@ -1,0 +1,53 @@
+const express = require("express");
+const session = require("express-session");
+const errorHandler = require("./middleware/errorHandler");
+
+const katalog = require("./modules/katalog");
+const autentikasi = require("./modules/autentikasi");
+const operasional = require("./modules/operasional");
+const users = require("./modules/operasional/users.routes");
+const roles = require("./modules/operasional/roles.routes");
+// const pesanan     = require("./modules/pesanan");
+// const persediaan  = require("./modules/persediaan");
+
+const app = express();
+app.use(express.json());
+
+// Sesi staf disimpan di memori (cukup untuk development).
+// Cookie hanya bisa dibaca server (httpOnly), dan secure di production.
+app.use(
+  session({
+    name: "alert.sid",
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    },
+  })
+);
+
+// ===== Katalog (Alung) =====
+// Publik: halaman 01 Katalog dan 02 Detail Alat terbuka tanpa login.
+// Data alat diambil dari items.service milik Persediaan, bukan query langsung.
+app.use("/api/catalog", katalog.catalog);
+
+// ===== Operasional (Aang) =====
+// Autentikasi staf: login, logout, cek sesi (halaman 06).
+app.use("/api/auth", autentikasi.autentikasi);
+
+// Antrean cuci, antrean packing, dan laporan (halaman 12-14).
+app.use("/api/operasional", operasional.operasional);
+
+// Resource mentah untuk admin: daftar akun staf dan peran.
+app.use("/api/users", users);
+app.use("/api/roles", roles);
+
+// ===== Pesanan (Daniel) =====
+// ===== Persediaan (Vico) =====
+
+app.use(errorHandler); // harus paling bawah
+
+module.exports = app;
