@@ -1,0 +1,68 @@
+/* Gaya khusus halaman 10 Pengembalian. Widget umum ada di AdminLayout.css. */
+
+.pg-cari {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-kecil);
+  background: var(--surface);
+}
+
+.pg-cari .adm-field {
+  flex: 1;
+  min-width: 240px;
+  margin-bottom: 0;
+}
+
+.pg-ringkas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-kecil);
+  background: var(--surface);
+}
+
+.pg-label {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.pg-kode {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-sub {
+  margin: 20px 0 8px;
+  font-size: 22px;
+}
+
+.pg-baris {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-kecil);
+  background: var(--surface);
+}
+
+.pg-baris legend {
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+.pg-denda {
+  margin-bottom: 8px;
+}
