@@ -33,8 +33,8 @@ export default function StokPerToko() {
     setError("");
     try {
       const [dataStok, dataLokasi] = await Promise.all([
-        api("/stok"),
-        api("/lokasi?aktif=1"),
+        api("/stocks"),
+        api("/locations?aktif=1"),
       ]);
       setRows(dataStok);
       setLokasi(dataLokasi);
@@ -46,6 +46,9 @@ export default function StokPerToko() {
   }, []);
 
   useEffect(() => {
+    // Memuat data dari server saat halaman dibuka memang menyinkronkan dengan
+    // sistem luar. muat() async, jadi pembaruan state terjadi setelah await.
+    // eslint-disable-next-line react/set-state-in-effect
     muat();
   }, [muat]);
 
@@ -111,7 +114,7 @@ export default function StokPerToko() {
 
     setMenyimpan(true);
     try {
-      const hasil = await kirim("/stok/pindah", "POST", {
+      const hasil = await kirim("/stocks/pindah", "POST", {
         item_id: pindah.item_id,
         from_location_id: pindah.from_location_id,
         to_location_id: Number(pindah.to_location_id),

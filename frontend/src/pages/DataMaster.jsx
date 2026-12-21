@@ -47,7 +47,7 @@ export default function DataMaster() {
     try {
       const [dataItems, dataLokasi] = await Promise.all([
         api("/items"),
-        api("/lokasi"),
+        api("/locations"),
       ]);
       setItems(dataItems);
       setLokasi(dataLokasi);
@@ -59,6 +59,9 @@ export default function DataMaster() {
   }, []);
 
   useEffect(() => {
+    // Memuat data dari server saat halaman dibuka memang menyinkronkan dengan
+    // sistem luar. muat() async, jadi pembaruan state terjadi setelah await.
+    // eslint-disable-next-line react/set-state-in-effect
     muat();
   }, [muat]);
 
@@ -97,9 +100,8 @@ export default function DataMaster() {
           ? {
               nama: row.nama || "",
               alamat: row.alamat || "",
-              telepon: row.telepon || "",
             }
-          : { nama: "", alamat: "", telepon: "" }
+          : { nama: "", alamat: "" }
       );
     }
     setMode({ jenis, id: row?.id ?? null });
@@ -163,12 +165,11 @@ export default function DataMaster() {
         const payload = {
           nama,
           alamat: form.alamat.trim(),
-          telepon: form.telepon.trim(),
         };
         if (mode.id) {
-          await kirim(`/lokasi/${mode.id}`, "PATCH", payload);
+          await kirim(`/locations/${mode.id}`, "PATCH", payload);
         } else {
-          await kirim("/lokasi", "POST", payload);
+          await kirim("/locations", "POST", payload);
         }
         setPesan(
           mode.id
@@ -355,7 +356,6 @@ export default function DataMaster() {
               <tr>
                 <th scope="col">Nama toko</th>
                 <th scope="col">Alamat</th>
-                <th scope="col">Telepon</th>
                 <th scope="col">Status</th>
                 <th scope="col">Aksi</th>
               </tr>
@@ -367,7 +367,6 @@ export default function DataMaster() {
                     {row.nama}
                   </th>
                   <td>{row.alamat || "[alamat toko belum diisi]"}</td>
-                  <td>{row.telepon || "[telepon belum diisi]"}</td>
                   <td>
                     <StatusAktif aktif={Number(row.is_active) === 1} />
                   </td>
@@ -514,17 +513,6 @@ export default function DataMaster() {
                       setForm((f) => ({ ...f, alamat: e.target.value }))
                     }
                     placeholder="[alamat toko]"
-                  />
-                </div>
-                <div className="field">
-                  <label htmlFor="f-telepon">Telepon</label>
-                  <input
-                    id="f-telepon"
-                    value={form.telepon ?? ""}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, telepon: e.target.value }))
-                    }
-                    placeholder="[telepon toko]"
                   />
                 </div>
               </>

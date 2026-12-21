@@ -4,9 +4,8 @@ import { api, formatTanggal, kirim } from "../api/persediaan";
 import "./Persediaan.css";
 
 const TINDAKAN = [
-  { value: "perbaiki", label: "Perbaiki" },
-  { value: "ganti", label: "Ganti" },
-  { value: "buang", label: "Buang" },
+  { value: "diperbaiki", label: "Perbaiki" },
+  { value: "dibuang", label: "Buang" },
 ];
 
 const LABEL_TINDAKAN = Object.fromEntries(
@@ -33,7 +32,7 @@ export default function BarangRusak() {
     setLoading(true);
     setError("");
     try {
-      const rows = await api("/rusak");
+      const rows = await api("/damaged-items");
       setData(rows);
     } catch (err) {
       setError(err.message || "Gagal memuat barang rusak. Coba lagi.");
@@ -43,6 +42,9 @@ export default function BarangRusak() {
   }, []);
 
   useEffect(() => {
+    // Memuat data dari server saat halaman dibuka memang menyinkronkan dengan
+    // sistem luar. muat() async, jadi pembaruan state terjadi setelah await.
+    // eslint-disable-next-line react/set-state-in-effect
     muat();
   }, [muat]);
 
@@ -58,7 +60,7 @@ export default function BarangRusak() {
   function ubahKeputusan(id, patch) {
     setKeputusan((k) => ({
       ...k,
-      [id]: { tindakan: "", catatan: "", ...(k[id] || {}), ...patch },
+      [id]: { tindakan: "", ...(k[id] || {}), ...patch },
     }));
     setRowErr((e) => {
       if (!e[id]) return e;
@@ -69,7 +71,7 @@ export default function BarangRusak() {
   }
 
   async function simpanTindakan(row) {
-    const pilihan = keputusan[row.id] || { tindakan: "", catatan: "" };
+    const pilihan = keputusan[row.id] || { tindakan: "" };
     if (!pilihan.tindakan) {
       setRowErr((e) => ({
         ...e,
@@ -86,9 +88,8 @@ export default function BarangRusak() {
     });
     setPesan("");
     try {
-      const hasil = await kirim(`/rusak/${row.id}`, "PATCH", {
+      const hasil = await kirim(`/damaged-items/${row.id}`, "PATCH", {
         tindakan: pilihan.tindakan,
-        catatan: pilihan.catatan,
       });
       setData((rows) => rows.map((r) => (r.id === row.id ? hasil : r)));
       setPesan(
@@ -181,7 +182,6 @@ export default function BarangRusak() {
                 <th scope="col">Alat</th>
                 <th scope="col">Toko</th>
                 <th scope="col">Uraian kerusakan</th>
-                <th scope="col">Tingkat</th>
                 <th scope="col">Dilaporkan</th>
                 <th scope="col">Tindakan penanganan</th>
               </tr>
@@ -200,17 +200,6 @@ export default function BarangRusak() {
                     </th>
                     <td>{row.lokasi_nama}</td>
                     <td className="sel-uraian">{row.uraian}</td>
-                    <td>
-                      <span className="status-teks">
-                        <span
-                          className={`dot ${
-                            row.tingkat === "berat" ? "dot-berat" : "dot-ringan"
-                          }`}
-                          aria-hidden="true"
-                        />
-                        {row.tingkat === "berat" ? "Berat" : "Ringan"}
-                      </span>
-                    </td>
                     <td className="sel-tanggal">
                       {formatTanggal(row.dilaporkan_pada)}
                     </td>
@@ -224,11 +213,6 @@ export default function BarangRusak() {
                           <span className="catatan-kecil">
                             {formatTanggal(row.ditangani_pada)}
                           </span>
-                          {row.catatan ? (
-                            <span className="catatan-tindakan">
-                              {row.catatan}
-                            </span>
-                          ) : null}
                         </div>
                       ) : (
                         <div className="form-tindakan">
@@ -263,24 +247,6 @@ export default function BarangRusak() {
                                 </option>
                               ))}
                             </select>
-                          </div>
-                          <div className="field">
-                            <label
-                              htmlFor={`catatan-${row.id}`}
-                              className="sr-only"
-                            >
-                              Catatan untuk {row.item_nama}
-                            </label>
-                            <input
-                              id={`catatan-${row.id}`}
-                              value={pilihan.catatan}
-                              onChange={(e) =>
-                                ubahKeputusan(row.id, {
-                                  catatan: e.target.value,
-                                })
-                              }
-                              placeholder="Catatan (opsional)"
-                            />
                           </div>
                           <button
                             type="button"

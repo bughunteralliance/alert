@@ -1,23 +1,31 @@
+// Router modul Persediaan & Data Master.
+// Dipasang di app.js sebagai /api dengan URL resource-first (AGENTS.md 4.2):
+// /api/stocks, /api/items, /api/locations, /api/damaged-items.
+
 const router = require("express").Router();
 const c = require("./controller");
+const { requireAuth } = require("../../middleware/auth");
 
-// Stok per toko
-router.get("/stok", c.listStok);
-router.post("/stok/pindah", c.pindahStok);
+// Data stok dan data master hanya untuk staf yang sudah login.
+router.use(requireAuth);
 
-// Data master alat
+// Stok per toko (halaman 11)
+router.get("/stocks", c.listStok);
+router.post("/stocks/pindah", c.pindahStok);
+
+// Data master alat (halaman 15)
 router.get("/items", c.listItems);
 router.post("/items", c.createItem);
 router.patch("/items/:id", c.updateItem);
 
 // Data master toko
-router.get("/lokasi", c.listLokasi);
-router.post("/lokasi", c.createLokasi);
-router.patch("/lokasi/:id", c.updateLokasi);
+router.get("/locations", c.listLokasi);
+router.post("/locations", c.createLokasi);
+router.patch("/locations/:id", c.updateLokasi);
 
-// Barang rusak
-router.get("/rusak", c.listRusak);
-router.post("/rusak", c.createRusak);
-router.patch("/rusak/:id", c.tanganiRusak);
+// Barang rusak (halaman 16)
+router.get("/damaged-items", c.listRusak);
+router.post("/damaged-items", c.createRusak);
+router.patch("/damaged-items/:id", c.tanganiRusak);
 
 module.exports = router;

@@ -1,4 +1,4 @@
-const BASE = "/api/persediaan";
+const BASE = "/api";
 
 export async function api(path, options = {}) {
   const res = await fetch(`${BASE}${path}`, {
@@ -24,7 +24,9 @@ export async function api(path, options = {}) {
     err.field = data?.field;
     throw err;
   }
-  return data;
+  // Backend selalu membungkus hasil sukses sebagai { data } (AGENTS.md 4.3).
+  // Halaman memakai isinya langsung, jadi pembungkusan dibuka di sini saja.
+  return data?.data ?? data;
 }
 
 export function kirim(path, method, body) {

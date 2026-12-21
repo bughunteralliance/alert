@@ -1,3 +1,12 @@
+// modules/persediaan/controller.js
+// Endpoint Data Master & Persediaan: stok per toko (halaman 11),
+// data master alat/toko (halaman 15), dan barang rusak (halaman 16).
+//
+// Nama kolom database mengikuti 01_schema.sql (item_name, location_name,
+// stocks.status/qty, damage_id, ...). Nama field di balasan tetap memakai
+// bentuk lama yang dibaca halaman frontend (nama, tarif_per_hari, uraian, ...)
+// supaya UI tidak perlu diubah semua sekaligus.
+
 const pool = require("../../db/pool");
 
 const STATUS_STOK = [
@@ -9,8 +18,15 @@ const STATUS_STOK = [
   "rusak",
 ];
 
-const TINDAKAN_RUSAK = ["perbaiki", "ganti", "buang"];
-const TINGKAT_RUSAK = ["ringan", "berat"];
+// Status damaged_items yang berarti "sudah ditangani": selain 'dicuci'.
+// Tindakan lama di UI (perbaiki/ganti/buang) tetap diterima dan dipetakan.
+const TINDAKAN_KE_STATUS = {
+  perbaiki: "diperbaiki",
+  diperbaiki: "diperbaiki",
+  ganti: "dibuang",
+  buang: "dibuang",
+  dibuang: "dibuang",
+};
 
 function httpError(status, message, field) {
   const err = new Error(message);
@@ -38,7 +54,7 @@ function slugify(text) {
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-    .slice(0, 140);
+    .slice(0, 60);
 }
 
 function validasiTarif(value) {
@@ -52,10 +68,12 @@ function validasiTarif(value) {
   return n;
 }
 
-function validasiNama(value, label, field) {
+function validasiNama(value, label, field, max = 100) {
   const nama = String(value ?? "").trim();
   if (!nama) throw httpError(422, `${label} wajib diisi.`, field);
-  if (nama.length > 120) throw httpError(422, `${label} maksimal 120 karakter.`, field);
+  if (nama.length > max) {
+    throw httpError(422, `${label} maksimal ${max} karakter.`, field);
+  }
   return nama;
 }
 
@@ -64,39 +82,77 @@ async function slugUnik(conn, nama) {
   let slug = base;
   let i = 2;
   for (;;) {
-    const [rows] = await conn.query("SELECT id FROM items WHERE slug = ? LIMIT 1", [slug]);
+    const [rows] = await conn.query(
+      "SELECT item_id FROM items WHERE slug = ? LIMIT 1",
+      [slug]
+    );
     if (rows.length === 0) return slug;
     slug = `${base}-${i}`;
     i += 1;
   }
 }
 
+// Bentuk balasan item untuk halaman Data Master.
+const ITEM_SELECT = `
+  SELECT item_id AS id, slug, item_name AS nama, category AS kategori,
+         spec_short AS spesifikasi, rental_price AS tarif_per_hari,
+         is_package AS is_paket, is_consumable AS is_habis_pakai,
+         is_active, created_at, updated_at
+  FROM items`;
+
+// Bentuk balasan toko untuk halaman Data Master.
+const LOKASI_SELECT = `
+  SELECT location_id AS id, location_name AS nama, address AS alamat,
+         is_active, created_at, updated_at
+  FROM locations`;
+
+// Bentuk balasan barang rusak untuk halaman 16.
+// `tindakan` diturunkan dari status supaya filter "belum/selesai" tetap jalan.
+const RUSAK_SELECT = `
+  SELECT d.damage_id AS id, d.item_id, i.item_name AS item_nama,
+         d.location_id, l.location_name AS lokasi_nama,
+         d.description AS uraian, d.qty, d.status,
+         CASE WHEN d.status = 'dicuci' THEN NULL ELSE d.status END AS tindakan,
+         d.created_at AS dilaporkan_pada,
+         CASE WHEN d.status = 'dicuci' THEN NULL ELSE d.updated_at END AS ditangani_pada
+  FROM damaged_items d
+  JOIN items i ON i.item_id = d.item_id
+  JOIN locations l ON l.location_id = d.location_id`;
+
 // ==========================================
 // STOK
 // ==========================================
 
+// stocks menyimpan satu baris per status, sedangkan UI menampilkan satu
+// baris per alat x toko dengan kolom per status. Karena itu di-pivot.
 exports.listStok = async (req, res, next) => {
   try {
     const params = [];
     let where = "WHERE i.is_active = 1 AND l.is_active = 1";
     if (req.query.location_id !== undefined && req.query.location_id !== "") {
-      const lokasiId = parseId(req.query.location_id, "location_id");
       where += " AND s.location_id = ?";
-      params.push(lokasiId);
+      params.push(parseId(req.query.location_id, "location_id"));
     }
     const [rows] = await pool.query(
-      `SELECT s.id, s.item_id, i.nama AS item_nama, i.kategori, i.is_habis_pakai,
-              s.location_id, l.nama AS lokasi_nama,
-              s.ready, s.cuci, s.packing, s.tersewa, s.dialokasikan, s.rusak,
-              s.updated_at
+      `SELECT MIN(s.stock_id) AS id, s.item_id, i.item_name AS item_nama,
+              i.category AS kategori, i.is_consumable AS is_habis_pakai,
+              s.location_id, l.location_name AS lokasi_nama,
+              COALESCE(SUM(CASE WHEN s.status = 'ready'        THEN s.qty END), 0) AS ready,
+              COALESCE(SUM(CASE WHEN s.status = 'cuci'         THEN s.qty END), 0) AS cuci,
+              COALESCE(SUM(CASE WHEN s.status = 'packing'      THEN s.qty END), 0) AS packing,
+              COALESCE(SUM(CASE WHEN s.status = 'tersewa'      THEN s.qty END), 0) AS tersewa,
+              COALESCE(SUM(CASE WHEN s.status = 'dialokasikan' THEN s.qty END), 0) AS dialokasikan,
+              COALESCE(SUM(CASE WHEN s.status = 'rusak'        THEN s.qty END), 0) AS rusak,
+              MAX(s.updated_at) AS updated_at
        FROM stocks s
-       JOIN items i ON i.id = s.item_id
-       JOIN locations l ON l.id = s.location_id
+       JOIN items i ON i.item_id = s.item_id
+       JOIN locations l ON l.location_id = s.location_id
        ${where}
-       ORDER BY i.nama ASC, l.nama ASC`,
+       GROUP BY s.item_id, s.location_id
+       ORDER BY i.item_name ASC, l.location_name ASC`,
       params
     );
-    res.json(rows);
+    res.json({ data: rows });
   } catch (err) {
     next(err);
   }
@@ -125,51 +181,57 @@ exports.pindahStok = async (req, res, next) => {
     await conn.beginTransaction();
 
     const [itemRows] = await conn.query(
-      "SELECT id, is_active FROM items WHERE id = ? FOR UPDATE",
+      "SELECT item_id, is_active FROM items WHERE item_id = ? FOR UPDATE",
       [itemId]
     );
     if (itemRows.length === 0) throw httpError(404, "Alat tidak ditemukan.");
     if (!itemRows[0].is_active) throw httpError(409, "Alat sudah nonaktif.");
 
     const [lokasiRows] = await conn.query(
-      "SELECT id, nama, is_active FROM locations WHERE id IN (?, ?)",
+      "SELECT location_id, location_name, is_active FROM locations WHERE location_id IN (?, ?)",
       [dariId, keId]
     );
-    const asal = lokasiRows.find((l) => l.id === dariId);
-    const tujuan = lokasiRows.find((l) => l.id === keId);
+    const asal = lokasiRows.find((l) => l.location_id === dariId);
+    const tujuan = lokasiRows.find((l) => l.location_id === keId);
     if (!asal) throw httpError(404, "Toko asal tidak ditemukan.");
     if (!tujuan) throw httpError(404, "Toko tujuan tidak ditemukan.");
     if (!asal.is_active) throw httpError(409, "Toko asal sudah nonaktif.");
     if (!tujuan.is_active) throw httpError(409, "Toko tujuan sudah nonaktif.");
 
     const [sumberRows] = await conn.query(
-      `SELECT ${status} AS jumlah FROM stocks WHERE item_id = ? AND location_id = ? FOR UPDATE`,
-      [itemId, dariId]
+      `SELECT qty FROM stocks
+       WHERE item_id = ? AND location_id = ? AND status = ?
+       FOR UPDATE`,
+      [itemId, dariId, status]
     );
-    if (sumberRows.length === 0 || sumberRows[0].jumlah < jumlah) {
+    if (sumberRows.length === 0 || sumberRows[0].qty < jumlah) {
       throw httpError(
         409,
-        `Stok ${status} di ${asal.nama} tidak cukup untuk dipindahkan.`,
+        `Stok ${status} di ${asal.location_name} tidak cukup untuk dipindahkan.`,
         "jumlah"
       );
     }
 
+    // Baris tujuan mungkin belum ada untuk kombinasi ini.
     await conn.query(
-      "INSERT IGNORE INTO stocks (item_id, location_id) VALUES (?, ?)",
-      [itemId, keId]
+      `INSERT IGNORE INTO stocks (item_id, location_id, status, qty)
+       VALUES (?, ?, ?, 0)`,
+      [itemId, keId, status]
     );
     await conn.query(
-      `UPDATE stocks SET ${status} = ${status} - ? WHERE item_id = ? AND location_id = ?`,
-      [jumlah, itemId, dariId]
+      `UPDATE stocks SET qty = qty - ?
+       WHERE item_id = ? AND location_id = ? AND status = ?`,
+      [jumlah, itemId, dariId, status]
     );
     await conn.query(
-      `UPDATE stocks SET ${status} = ${status} + ? WHERE item_id = ? AND location_id = ?`,
-      [jumlah, itemId, keId]
+      `UPDATE stocks SET qty = qty + ?
+       WHERE item_id = ? AND location_id = ? AND status = ?`,
+      [jumlah, itemId, keId, status]
     );
 
     await conn.commit();
     res.json({
-      message: `${jumlah} unit dipindahkan dari ${asal.nama} ke ${tujuan.nama}.`,
+      message: `${jumlah} unit dipindahkan dari ${asal.location_name} ke ${tujuan.location_name}.`,
     });
   } catch (err) {
     if (conn) await conn.rollback().catch(() => {});
@@ -185,17 +247,12 @@ exports.pindahStok = async (req, res, next) => {
 
 exports.listItems = async (req, res, next) => {
   try {
-    const params = [];
-    let where = "";
-    if (req.query.aktif === "1") where = "WHERE is_active = 1";
+    const where = req.query.aktif === "1" ? "WHERE is_active = 1" : "";
     const [rows] = await pool.query(
-      `SELECT id, slug, nama, kategori, spesifikasi, tarif_per_hari,
-              is_paket, is_habis_pakai, is_active, created_at, updated_at
-       FROM items ${where}
-       ORDER BY is_active DESC, nama ASC`,
-      params
+      `${ITEM_SELECT} ${where}
+       ORDER BY is_active DESC, item_name ASC`
     );
-    res.json(rows);
+    res.json({ data: rows });
   } catch (err) {
     next(err);
   }
@@ -204,11 +261,13 @@ exports.listItems = async (req, res, next) => {
 exports.createItem = async (req, res, next) => {
   let conn;
   try {
-    const nama = validasiNama(req.body.nama, "Nama alat", "nama");
+    const nama = validasiNama(req.body.nama, "Nama alat", "nama", 100);
     const tarif = validasiTarif(req.body.tarif_per_hari);
-    const kategori = req.body.kategori ? String(req.body.kategori).trim().slice(0, 60) : null;
+    const kategori = req.body.kategori
+      ? String(req.body.kategori).trim().slice(0, 50)
+      : null;
     const spesifikasi = req.body.spesifikasi
-      ? String(req.body.spesifikasi).trim().slice(0, 255)
+      ? String(req.body.spesifikasi).trim().slice(0, 150)
       : null;
     const isPaket = parseBool(req.body.is_paket) ? 1 : 0;
     const isHabisPakai = parseBool(req.body.is_habis_pakai) ? 1 : 0;
@@ -217,7 +276,7 @@ exports.createItem = async (req, res, next) => {
     await conn.beginTransaction();
 
     const [duplikat] = await conn.query(
-      "SELECT id FROM items WHERE LOWER(nama) = LOWER(?) LIMIT 1",
+      "SELECT item_id FROM items WHERE LOWER(item_name) = LOWER(?) LIMIT 1",
       [nama]
     );
     if (duplikat.length > 0) {
@@ -226,19 +285,32 @@ exports.createItem = async (req, res, next) => {
 
     const slug = await slugUnik(conn, nama);
     const [hasil] = await conn.query(
-      `INSERT INTO items (slug, nama, kategori, spesifikasi, tarif_per_hari, is_paket, is_habis_pakai)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [slug, nama, kategori, spesifikasi, tarif, isPaket, isHabisPakai]
+      `INSERT INTO items
+         (item_name, slug, category, spec_short, unit, rental_price,
+          is_package, is_consumable)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        nama,
+        slug,
+        kategori,
+        spesifikasi,
+        isHabisPakai ? "buah" : "hari",
+        tarif,
+        isPaket,
+        isHabisPakai,
+      ]
     );
-    // Buat baris stok nol untuk semua toko.
+    // Buat baris stok nol untuk semua toko. Status lain menyusul saat ada
+    // perpindahan, jadi tidak perlu enam baris per toko.
     await conn.query(
-      "INSERT INTO stocks (item_id, location_id) SELECT ?, id FROM locations",
+      `INSERT INTO stocks (item_id, location_id, status, qty)
+       SELECT ?, location_id, 'ready', 0 FROM locations`,
       [hasil.insertId]
     );
 
     await conn.commit();
-    const [rows] = await pool.query("SELECT * FROM items WHERE id = ?", [hasil.insertId]);
-    res.status(201).json(rows[0]);
+    const [rows] = await pool.query(`${ITEM_SELECT} WHERE item_id = ?`, [hasil.insertId]);
+    res.status(201).json({ data: rows[0] });
   } catch (err) {
     if (conn) await conn.rollback().catch(() => {});
     next(err);
@@ -255,7 +327,7 @@ exports.updateItem = async (req, res, next) => {
     await conn.beginTransaction();
 
     const [existingRows] = await conn.query(
-      "SELECT * FROM items WHERE id = ? FOR UPDATE",
+      "SELECT * FROM items WHERE item_id = ? FOR UPDATE",
       [id]
     );
     if (existingRows.length === 0) throw httpError(404, "Alat tidak ditemukan.");
@@ -263,36 +335,36 @@ exports.updateItem = async (req, res, next) => {
 
     const nama =
       req.body.nama !== undefined
-        ? validasiNama(req.body.nama, "Nama alat", "nama")
-        : existing.nama;
+        ? validasiNama(req.body.nama, "Nama alat", "nama", 100)
+        : existing.item_name;
     const tarif =
       req.body.tarif_per_hari !== undefined
         ? validasiTarif(req.body.tarif_per_hari)
-        : existing.tarif_per_hari;
+        : existing.rental_price;
     const kategori =
       req.body.kategori !== undefined
         ? req.body.kategori
-          ? String(req.body.kategori).trim().slice(0, 60)
+          ? String(req.body.kategori).trim().slice(0, 50)
           : null
-        : existing.kategori;
+        : existing.category;
     const spesifikasi =
       req.body.spesifikasi !== undefined
         ? req.body.spesifikasi
-          ? String(req.body.spesifikasi).trim().slice(0, 255)
+          ? String(req.body.spesifikasi).trim().slice(0, 150)
           : null
-        : existing.spesifikasi;
+        : existing.spec_short;
     const isPaket =
       req.body.is_paket !== undefined
         ? parseBool(req.body.is_paket)
           ? 1
           : 0
-        : existing.is_paket;
+        : existing.is_package;
     const isHabisPakai =
       req.body.is_habis_pakai !== undefined
         ? parseBool(req.body.is_habis_pakai)
           ? 1
           : 0
-        : existing.is_habis_pakai;
+        : existing.is_consumable;
     const isActive =
       req.body.is_active !== undefined
         ? parseBool(req.body.is_active)
@@ -300,9 +372,9 @@ exports.updateItem = async (req, res, next) => {
           : 0
         : existing.is_active;
 
-    if (nama.toLowerCase() !== existing.nama.toLowerCase()) {
+    if (nama.toLowerCase() !== existing.item_name.toLowerCase()) {
       const [duplikat] = await conn.query(
-        "SELECT id FROM items WHERE LOWER(nama) = LOWER(?) AND id <> ? LIMIT 1",
+        "SELECT item_id FROM items WHERE LOWER(item_name) = LOWER(?) AND item_id <> ? LIMIT 1",
         [nama, id]
       );
       if (duplikat.length > 0) {
@@ -312,8 +384,9 @@ exports.updateItem = async (req, res, next) => {
 
     if (existing.is_active === 1 && isActive === 0) {
       const [dipesan] = await conn.query(
-        `SELECT COALESCE(SUM(tersewa + dialokasikan), 0) AS jumlah
-         FROM stocks WHERE item_id = ?`,
+        `SELECT COALESCE(SUM(qty), 0) AS jumlah
+         FROM stocks
+         WHERE item_id = ? AND status IN ('tersewa', 'dialokasikan')`,
         [id]
       );
       if (Number(dipesan[0].jumlah) > 0) {
@@ -327,15 +400,15 @@ exports.updateItem = async (req, res, next) => {
 
     await conn.query(
       `UPDATE items
-       SET nama = ?, kategori = ?, spesifikasi = ?, tarif_per_hari = ?,
-           is_paket = ?, is_habis_pakai = ?, is_active = ?
-       WHERE id = ?`,
+       SET item_name = ?, category = ?, spec_short = ?, rental_price = ?,
+           is_package = ?, is_consumable = ?, is_active = ?
+       WHERE item_id = ?`,
       [nama, kategori, spesifikasi, tarif, isPaket, isHabisPakai, isActive, id]
     );
 
     await conn.commit();
-    const [rows] = await pool.query("SELECT * FROM items WHERE id = ?", [id]);
-    res.json(rows[0]);
+    const [rows] = await pool.query(`${ITEM_SELECT} WHERE item_id = ?`, [id]);
+    res.json({ data: rows[0] });
   } catch (err) {
     if (conn) await conn.rollback().catch(() => {});
     next(err);
@@ -352,11 +425,10 @@ exports.listLokasi = async (req, res, next) => {
   try {
     const where = req.query.aktif === "1" ? "WHERE is_active = 1" : "";
     const [rows] = await pool.query(
-      `SELECT id, nama, alamat, telepon, is_active, created_at, updated_at
-       FROM locations ${where}
-       ORDER BY is_active DESC, nama ASC`
+      `${LOKASI_SELECT} ${where}
+       ORDER BY is_active DESC, location_name ASC`
     );
-    res.json(rows);
+    res.json({ data: rows });
   } catch (err) {
     next(err);
   }
@@ -365,15 +437,16 @@ exports.listLokasi = async (req, res, next) => {
 exports.createLokasi = async (req, res, next) => {
   let conn;
   try {
-    const nama = validasiNama(req.body.nama, "Nama toko", "nama");
-    const alamat = req.body.alamat ? String(req.body.alamat).trim().slice(0, 255) : null;
-    const telepon = req.body.telepon ? String(req.body.telepon).trim().slice(0, 30) : null;
+    const nama = validasiNama(req.body.nama, "Nama toko", "nama", 80);
+    const alamat = req.body.alamat
+      ? String(req.body.alamat).trim().slice(0, 255)
+      : null;
 
     conn = await pool.getConnection();
     await conn.beginTransaction();
 
     const [duplikat] = await conn.query(
-      "SELECT id FROM locations WHERE LOWER(nama) = LOWER(?) LIMIT 1",
+      "SELECT location_id FROM locations WHERE LOWER(location_name) = LOWER(?) LIMIT 1",
       [nama]
     );
     if (duplikat.length > 0) {
@@ -381,18 +454,19 @@ exports.createLokasi = async (req, res, next) => {
     }
 
     const [hasil] = await conn.query(
-      "INSERT INTO locations (nama, alamat, telepon) VALUES (?, ?, ?)",
-      [nama, alamat, telepon]
+      "INSERT INTO locations (location_name, address) VALUES (?, ?)",
+      [nama, alamat]
     );
     // Buat baris stok nol untuk semua alat di toko baru.
     await conn.query(
-      "INSERT INTO stocks (item_id, location_id) SELECT id, ? FROM items",
+      `INSERT INTO stocks (item_id, location_id, status, qty)
+       SELECT item_id, ?, 'ready', 0 FROM items`,
       [hasil.insertId]
     );
 
     await conn.commit();
-    const [rows] = await pool.query("SELECT * FROM locations WHERE id = ?", [hasil.insertId]);
-    res.status(201).json(rows[0]);
+    const [rows] = await pool.query(`${LOKASI_SELECT} WHERE location_id = ?`, [hasil.insertId]);
+    res.status(201).json({ data: rows[0] });
   } catch (err) {
     if (conn) await conn.rollback().catch(() => {});
     next(err);
@@ -409,7 +483,7 @@ exports.updateLokasi = async (req, res, next) => {
     await conn.beginTransaction();
 
     const [existingRows] = await conn.query(
-      "SELECT * FROM locations WHERE id = ? FOR UPDATE",
+      "SELECT * FROM locations WHERE location_id = ? FOR UPDATE",
       [id]
     );
     if (existingRows.length === 0) throw httpError(404, "Toko tidak ditemukan.");
@@ -417,20 +491,14 @@ exports.updateLokasi = async (req, res, next) => {
 
     const nama =
       req.body.nama !== undefined
-        ? validasiNama(req.body.nama, "Nama toko", "nama")
-        : existing.nama;
+        ? validasiNama(req.body.nama, "Nama toko", "nama", 80)
+        : existing.location_name;
     const alamat =
       req.body.alamat !== undefined
         ? req.body.alamat
           ? String(req.body.alamat).trim().slice(0, 255)
           : null
-        : existing.alamat;
-    const telepon =
-      req.body.telepon !== undefined
-        ? req.body.telepon
-          ? String(req.body.telepon).trim().slice(0, 30)
-          : null
-        : existing.telepon;
+        : existing.address;
     const isActive =
       req.body.is_active !== undefined
         ? parseBool(req.body.is_active)
@@ -438,9 +506,9 @@ exports.updateLokasi = async (req, res, next) => {
           : 0
         : existing.is_active;
 
-    if (nama.toLowerCase() !== existing.nama.toLowerCase()) {
+    if (nama.toLowerCase() !== existing.location_name.toLowerCase()) {
       const [duplikat] = await conn.query(
-        "SELECT id FROM locations WHERE LOWER(nama) = LOWER(?) AND id <> ? LIMIT 1",
+        "SELECT location_id FROM locations WHERE LOWER(location_name) = LOWER(?) AND location_id <> ? LIMIT 1",
         [nama, id]
       );
       if (duplikat.length > 0) {
@@ -450,7 +518,7 @@ exports.updateLokasi = async (req, res, next) => {
 
     if (existing.is_active === 1 && isActive === 0) {
       const [sisa] = await conn.query(
-        `SELECT COALESCE(SUM(ready + cuci + packing + tersewa + dialokasikan + rusak), 0) AS jumlah
+        `SELECT COALESCE(SUM(qty), 0) AS jumlah
          FROM stocks WHERE location_id = ?`,
         [id]
       );
@@ -464,13 +532,13 @@ exports.updateLokasi = async (req, res, next) => {
     }
 
     await conn.query(
-      "UPDATE locations SET nama = ?, alamat = ?, telepon = ?, is_active = ? WHERE id = ?",
-      [nama, alamat, telepon, isActive, id]
+      "UPDATE locations SET location_name = ?, address = ?, is_active = ? WHERE location_id = ?",
+      [nama, alamat, isActive, id]
     );
 
     await conn.commit();
-    const [rows] = await pool.query("SELECT * FROM locations WHERE id = ?", [id]);
-    res.json(rows[0]);
+    const [rows] = await pool.query(`${LOKASI_SELECT} WHERE location_id = ?`, [id]);
+    res.json({ data: rows[0] });
   } catch (err) {
     if (conn) await conn.rollback().catch(() => {});
     next(err);
@@ -486,28 +554,21 @@ exports.updateLokasi = async (req, res, next) => {
 exports.listRusak = async (req, res, next) => {
   try {
     let where = "";
-    const params = [];
-    if (req.query.status === "belum") where = "WHERE d.tindakan IS NULL";
-    if (req.query.status === "selesai") where = "WHERE d.tindakan IS NOT NULL";
+    if (req.query.status === "belum") where = "WHERE d.status = 'dicuci'";
+    if (req.query.status === "selesai") where = "WHERE d.status <> 'dicuci'";
     const [rows] = await pool.query(
-      `SELECT d.id, d.item_id, i.nama AS item_nama,
-              d.location_id, l.nama AS lokasi_nama,
-              d.uraian, d.tingkat, d.tindakan, d.catatan,
-              d.dilaporkan_pada, d.ditangani_pada
-       FROM damaged_items d
-       JOIN items i ON i.id = d.item_id
-       JOIN locations l ON l.id = d.location_id
+      `${RUSAK_SELECT}
        ${where}
-       ORDER BY (d.tindakan IS NULL) DESC, d.dilaporkan_pada DESC, d.id DESC`,
-      params
+       ORDER BY (d.status = 'dicuci') DESC, d.created_at DESC, d.damage_id DESC`
     );
-    res.json(rows);
+    res.json({ data: rows });
   } catch (err) {
     next(err);
   }
 };
 
 // Dipakai dialog pisah rusak (13b): satu request berisi daftar unit rusak.
+// Satu unit = satu baris damaged_items dengan qty 1.
 exports.createRusak = async (req, res, next) => {
   let conn;
   try {
@@ -516,7 +577,7 @@ exports.createRusak = async (req, res, next) => {
     let units = req.body.units ?? req.body.unit;
     if (!Array.isArray(units)) {
       if (req.body.uraian !== undefined) {
-        units = [{ uraian: req.body.uraian, tingkat: req.body.tingkat }];
+        units = [{ uraian: req.body.uraian }];
       } else {
         units = [];
       }
@@ -532,41 +593,39 @@ exports.createRusak = async (req, res, next) => {
       if (!uraian) {
         throw httpError(422, `Uraian unit ke-${idx + 1} wajib diisi.`, `units.${idx}.uraian`);
       }
-      if (!TINGKAT_RUSAK.includes(u?.tingkat)) {
-        throw httpError(
-          422,
-          `Tingkat kerusakan unit ke-${idx + 1} harus ringan atau berat.`,
-          `units.${idx}.tingkat`
-        );
-      }
-      return { uraian: uraian.slice(0, 255), tingkat: u.tingkat };
+      return { uraian: uraian.slice(0, 150) };
     });
 
     conn = await pool.getConnection();
     await conn.beginTransaction();
 
-    const [itemRows] = await conn.query("SELECT id, is_active FROM items WHERE id = ?", [itemId]);
+    const [itemRows] = await conn.query(
+      "SELECT item_id, is_active FROM items WHERE item_id = ?",
+      [itemId]
+    );
     if (itemRows.length === 0) throw httpError(404, "Alat tidak ditemukan.");
     if (!itemRows[0].is_active) throw httpError(409, "Alat sudah nonaktif.");
     const [lokasiRows] = await conn.query(
-      "SELECT id, is_active FROM locations WHERE id = ?",
+      "SELECT location_id, is_active FROM locations WHERE location_id = ?",
       [locationId]
     );
     if (lokasiRows.length === 0) throw httpError(404, "Toko tidak ditemukan.");
     if (!lokasiRows[0].is_active) throw httpError(409, "Toko sudah nonaktif.");
 
     await conn.query(
-      `INSERT INTO stocks (item_id, location_id, rusak) VALUES (?, ?, ?)
-       ON DUPLICATE KEY UPDATE rusak = rusak + VALUES(rusak)`,
+      `INSERT INTO stocks (item_id, location_id, status, qty)
+       VALUES (?, ?, 'rusak', ?)
+       ON DUPLICATE KEY UPDATE qty = qty + VALUES(qty)`,
       [itemId, locationId, bersih.length]
     );
 
     const ids = [];
     for (const u of bersih) {
       const [hasil] = await conn.query(
-        `INSERT INTO damaged_items (item_id, location_id, uraian, tingkat)
-         VALUES (?, ?, ?, ?)`,
-        [itemId, locationId, u.uraian, u.tingkat]
+        `INSERT INTO damaged_items
+           (item_id, location_id, qty, description, status, reported_by)
+         VALUES (?, ?, 1, ?, 'dicuci', ?)`,
+        [itemId, locationId, u.uraian, req.session.user.id]
       );
       ids.push(hasil.insertId);
     }
@@ -574,18 +633,11 @@ exports.createRusak = async (req, res, next) => {
     await conn.commit();
     const placeholders = ids.map(() => "?").join(",");
     const [rows] = await pool.query(
-      `SELECT d.id, d.item_id, i.nama AS item_nama,
-              d.location_id, l.nama AS lokasi_nama,
-              d.uraian, d.tingkat, d.tindakan, d.catatan,
-              d.dilaporkan_pada, d.ditangani_pada
-       FROM damaged_items d
-       JOIN items i ON i.id = d.item_id
-       JOIN locations l ON l.id = d.location_id
-       WHERE d.id IN (${placeholders})
-       ORDER BY d.id ASC`,
+      `${RUSAK_SELECT} WHERE d.damage_id IN (${placeholders})
+       ORDER BY d.damage_id ASC`,
       ids
     );
-    res.status(201).json(rows);
+    res.status(201).json({ data: rows });
   } catch (err) {
     if (conn) await conn.rollback().catch(() => {});
     next(err);
@@ -602,74 +654,47 @@ exports.tanganiRusak = async (req, res, next) => {
     if (!tindakan) {
       throw httpError(422, "Pilih tindakan penanganan dulu.", "tindakan");
     }
-    if (!TINDAKAN_RUSAK.includes(tindakan)) {
+    const statusBaru = TINDAKAN_KE_STATUS[tindakan];
+    if (!statusBaru) {
       throw httpError(422, "Tindakan penanganan tidak dikenal.", "tindakan");
-    }
-    let catatan = null;
-    if (req.body.catatan !== undefined && req.body.catatan !== null) {
-      catatan = String(req.body.catatan).trim();
-      if (catatan.length > 255) {
-        throw httpError(422, "Catatan maksimal 255 karakter.", "catatan");
-      }
-      if (!catatan) catatan = null;
     }
 
     conn = await pool.getConnection();
     await conn.beginTransaction();
 
     const [rows] = await conn.query(
-      "SELECT * FROM damaged_items WHERE id = ? FOR UPDATE",
+      "SELECT * FROM damaged_items WHERE damage_id = ? FOR UPDATE",
       [id]
     );
     if (rows.length === 0) throw httpError(404, "Data barang rusak tidak ditemukan.");
     const rusak = rows[0];
-    if (rusak.tindakan !== null) {
+    if (rusak.status !== "dicuci") {
       throw httpError(409, "Barang rusak ini sudah ditangani.");
     }
 
     await conn.query(
-      `UPDATE damaged_items
-       SET tindakan = ?, catatan = ?, ditangani_pada = CURRENT_TIMESTAMP
-       WHERE id = ?`,
-      [tindakan, catatan, id]
+      "UPDATE damaged_items SET status = ? WHERE damage_id = ?",
+      [statusBaru, id]
     );
 
-    const [stokRows] = await conn.query(
-      `SELECT rusak FROM stocks
-       WHERE item_id = ? AND location_id = ? FOR UPDATE`,
+    // Kurangi stok rusak. GREATEST mencegah angka negatif karena CHECK qty >= 0.
+    await conn.query(
+      `UPDATE stocks SET qty = GREATEST(qty - 1, 0)
+       WHERE item_id = ? AND location_id = ? AND status = 'rusak'`,
       [rusak.item_id, rusak.location_id]
     );
-    if (stokRows.length > 0) {
-      const kurangi = Math.min(1, Math.max(0, stokRows[0].rusak));
-      if (tindakan === "perbaiki") {
-        await conn.query(
-          `UPDATE stocks
-           SET rusak = rusak - ?, ready = ready + ?
-           WHERE item_id = ? AND location_id = ?`,
-          [kurangi, kurangi, rusak.item_id, rusak.location_id]
-        );
-      } else {
-        await conn.query(
-          `UPDATE stocks SET rusak = rusak - ?
-           WHERE item_id = ? AND location_id = ?`,
-          [kurangi, rusak.item_id, rusak.location_id]
-        );
-      }
+    if (statusBaru === "diperbaiki") {
+      await conn.query(
+        `INSERT INTO stocks (item_id, location_id, status, qty)
+         VALUES (?, ?, 'ready', 1)
+         ON DUPLICATE KEY UPDATE qty = qty + 1`,
+        [rusak.item_id, rusak.location_id]
+      );
     }
 
     await conn.commit();
-    const [hasil] = await pool.query(
-      `SELECT d.id, d.item_id, i.nama AS item_nama,
-              d.location_id, l.nama AS lokasi_nama,
-              d.uraian, d.tingkat, d.tindakan, d.catatan,
-              d.dilaporkan_pada, d.ditangani_pada
-       FROM damaged_items d
-       JOIN items i ON i.id = d.item_id
-       JOIN locations l ON l.id = d.location_id
-       WHERE d.id = ?`,
-      [id]
-    );
-    res.json(hasil[0]);
+    const [hasil] = await pool.query(`${RUSAK_SELECT} WHERE d.damage_id = ?`, [id]);
+    res.json({ data: hasil[0] });
   } catch (err) {
     if (conn) await conn.rollback().catch(() => {});
     next(err);
