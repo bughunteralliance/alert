@@ -5,7 +5,7 @@
    /laporan) sementara memakai halaman placeholder yang tetap memeriksa
    sesi, sampai halaman aslinya dibuat sesuai urutan modul. */
 
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Routes, Route } from "react-router-dom";
 import Katalog from "./pages/Katalog";
 import Login from "./pages/Login";
 import StafSegeraHadir from "./pages/StafSegeraHadir";
@@ -18,6 +18,9 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Katalog />} />
       <Route path="/login" element={<Login />} />
+
+      {/* Alamat pintas modul persediaan */}
+      <Route path="/persediaan" element={<Navigate to="/admin/stok" replace />} />
 
       {/* Tujuan setelah login per peran (DESIGN.md bagian 5.3) */}
       <Route path="/admin/pesanan" element={<StafSegeraHadir />} />
