@@ -1,8 +1,12 @@
-import { NavLink } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { keluar, sesiSaatIni } from "../api/auth";
+import { labelPeran } from "../pages/peran";
 
 const MENU = [
   {
     grup: "Operasional",
+    peran: ["admin"],
     items: [
       { label: "Pesanan masuk", to: "/admin/pesanan" },
       { label: "Transaksi keluar", to: "/admin/keluar" },
@@ -11,6 +15,7 @@ const MENU = [
   },
   {
     grup: "Data",
+    peran: ["admin", "kepala_gudang"],
     items: [
       { label: "Stok per toko", to: "/admin/stok" },
       { label: "Barang rusak", to: "/admin/rusak" },
@@ -19,10 +24,81 @@ const MENU = [
   },
 ];
 
-// Halaman modul lain belum dibangun; tampil sebagai teks "segera hadir", bukan tautan.
+// Halaman yang sudah jadi. Sisanya tampil "segera hadir", bukan tautan.
 const SIAP = new Set(["/admin/stok", "/admin/rusak", "/admin/master"]);
 
+// Dibatasi juga di server (routes.js memakai requireRole); ini hanya UX.
+const PERAN_DIIZINKAN = ["admin", "kepala_gudang"];
+
 export default function StaffLayout({ judul, children }) {
+  const navigate = useNavigate();
+  // undefined = sedang memuat, null = belum login, objek = sesi staf.
+  const [sesi, setSesi] = useState(undefined);
+  const [error, setError] = useState("");
+  const [percobaan, setPercobaan] = useState(0);
+  const [keluarProses, setKeluarProses] = useState(false);
+
+  useEffect(() => {
+    let aktif = true;
+    sesiSaatIni()
+      .then((user) => {
+        if (aktif) setSesi(user);
+      })
+      .catch((err) => {
+        if (aktif) setError(err.message || "Gagal memeriksa sesi. Coba lagi.");
+      });
+    return () => {
+      aktif = false;
+    };
+  }, [percobaan]);
+
+  // 401 dari /api/auth/me sudah diubah menjadi null oleh sesiSaatIni().
+  useEffect(() => {
+    if (sesi === null) navigate("/login", { replace: true });
+  }, [sesi, navigate]);
+
+  async function onClickKeluar() {
+    setKeluarProses(true);
+    try {
+      await keluar();
+    } catch {
+      // Sesi mungkin sudah habis; tetap lanjut ke halaman login.
+    }
+    navigate("/login", { replace: true });
+  }
+
+  if (error) {
+    return (
+      <main className="staff-main staff-main-polos">
+        <div className="state-box" role="alert">
+          <p>{error}</p>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => {
+              setError("");
+              setPercobaan((n) => n + 1);
+            }}
+          >
+            Ulangi
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  if (sesi === undefined || sesi === null) {
+    return (
+      <main className="staff-main staff-main-polos" aria-busy="true">
+        <div className="state-box">
+          <p>Memuat sesi staf...</p>
+        </div>
+      </main>
+    );
+  }
+
+  const ditolak = !PERAN_DIIZINKAN.includes(sesi.role);
+
   return (
     <div className="staff-shell">
       <aside className="staff-sidebar">
@@ -34,7 +110,7 @@ export default function StaffLayout({ judul, children }) {
         </div>
 
         <nav aria-label="Navigasi staf">
-          {MENU.map((grup) => (
+          {MENU.filter((grup) => grup.peran.includes(sesi.role)).map((grup) => (
             <div className="menu-grup" key={grup.grup}>
               <p className="menu-judul">{grup.grup}</p>
               <ul className="menu-list">
@@ -64,9 +140,15 @@ export default function StaffLayout({ judul, children }) {
           <div className="menu-grup">
             <p className="menu-judul">Lain</p>
             <ul className="menu-list">
-              <li className="menu-segera">
-                <span>Keluar</span>
-                <span className="segera">segera hadir</span>
+              <li>
+                <button
+                  type="button"
+                  className="menu-link menu-keluar"
+                  onClick={onClickKeluar}
+                  disabled={keluarProses}
+                >
+                  {keluarProses ? "Keluar..." : "Keluar"}
+                </button>
               </li>
             </ul>
           </div>
@@ -77,10 +159,27 @@ export default function StaffLayout({ judul, children }) {
         <header className="staff-top">
           <h1>{judul}</h1>
           <p className="staff-identitas">
-            Staf <span aria-hidden="true">·</span> [nama staf]
+            {labelPeran(sesi.role)} <span aria-hidden="true">·</span>{" "}
+            {sesi.fullName}
           </p>
         </header>
-        {children}
+
+        {ditolak ? (
+          <div className="state-box" role="alert">
+            <p>
+              Akses ditolak. Halaman ini hanya untuk admin dan kepala gudang.
+            </p>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={onClickKeluar}
+            >
+              Keluar
+            </button>
+          </div>
+        ) : (
+          children
+        )}
       </div>
     </div>
   );

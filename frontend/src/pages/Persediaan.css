@@ -10,7 +10,7 @@
 
 .staff-sidebar {
   background: var(--brand);
-  color: #eef3ee;
+  color: var(--on-brand);
   padding: 24px 16px;
   display: flex;
   flex-direction: column;
@@ -25,7 +25,7 @@
 }
 
 .brand-mark {
-  color: #d6e5d9;
+  color: var(--ilustrasi);
   font-size: 18px;
   line-height: 1;
 }
@@ -35,7 +35,7 @@
   font-weight: 700;
   font-size: 22px;
   letter-spacing: 0.14em;
-  color: #eef3ee;
+  color: var(--on-brand);
 }
 
 .menu-grup {
@@ -47,7 +47,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #9fb8a5;
+  color: var(--sage);
   padding: 0 8px;
   margin-bottom: 6px;
 }
@@ -67,7 +67,7 @@
   min-height: 44px;
   padding: 8px 10px;
   border-radius: 6px;
-  color: #d6e5d9;
+  color: var(--ilustrasi);
   text-decoration: none;
   font-weight: 500;
 }
@@ -89,13 +89,35 @@
   gap: 8px;
   min-height: 44px;
   padding: 8px 10px;
-  color: #9fb8a5;
+  color: var(--sage);
   font-size: 14px;
+}
+
+/* Tombol Keluar memakai bentuk menu-link, bukan tautan. */
+.menu-keluar {
+  width: 100%;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-keluar:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Halaman tunggal untuk state sesi (memuat / galat) tanpa sidebar. */
+.staff-main-polos {
+  max-width: 640px;
+  margin: 48px auto;
+  padding: 0 20px;
 }
 
 .segera {
   font-size: 11px;
-  color: #9fb8a5;
+  color: var(--sage);
   border: 1px solid rgba(214, 229, 217, 0.28);
   border-radius: 4px;
   padding: 1px 5px;

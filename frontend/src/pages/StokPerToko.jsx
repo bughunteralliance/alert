@@ -236,7 +236,7 @@ export default function StokPerToko() {
                   (l) => l.id !== row.location_id
                 );
                 return (
-                  <tr key={row.id}>
+                  <tr key={`${row.item_id}-${row.location_id}`}>
                     <th scope="row" className="sel-alat">
                       <span>{row.item_nama}</span>
                       {row.is_habis_pakai ? (

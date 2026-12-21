@@ -125,18 +125,20 @@ const RUSAK_SELECT = `
 
 // stocks menyimpan satu baris per status, sedangkan UI menampilkan satu
 // baris per alat x toko dengan kolom per status. Karena itu di-pivot.
+// Kombinasi alat x toko dibentuk dengan CROSS JOIN supaya baris yang belum
+// punya catatan stok tetap tampil sebagai 0 (DESIGN.md halaman 11).
 exports.listStok = async (req, res, next) => {
   try {
     const params = [];
-    let where = "WHERE i.is_active = 1 AND l.is_active = 1";
+    let where = "";
     if (req.query.location_id !== undefined && req.query.location_id !== "") {
-      where += " AND s.location_id = ?";
+      where = "WHERE k.location_id = ?";
       params.push(parseId(req.query.location_id, "location_id"));
     }
     const [rows] = await pool.query(
-      `SELECT MIN(s.stock_id) AS id, s.item_id, i.item_name AS item_nama,
+      `SELECT k.item_id, i.item_name AS item_nama,
               i.category AS kategori, i.is_consumable AS is_habis_pakai,
-              s.location_id, l.location_name AS lokasi_nama,
+              k.location_id, l.location_name AS lokasi_nama,
               COALESCE(SUM(CASE WHEN s.status = 'ready'        THEN s.qty END), 0) AS ready,
               COALESCE(SUM(CASE WHEN s.status = 'cuci'         THEN s.qty END), 0) AS cuci,
               COALESCE(SUM(CASE WHEN s.status = 'packing'      THEN s.qty END), 0) AS packing,
@@ -144,11 +146,19 @@ exports.listStok = async (req, res, next) => {
               COALESCE(SUM(CASE WHEN s.status = 'dialokasikan' THEN s.qty END), 0) AS dialokasikan,
               COALESCE(SUM(CASE WHEN s.status = 'rusak'        THEN s.qty END), 0) AS rusak,
               MAX(s.updated_at) AS updated_at
-       FROM stocks s
-       JOIN items i ON i.item_id = s.item_id
-       JOIN locations l ON l.location_id = s.location_id
+       FROM (
+         SELECT i2.item_id, l2.location_id
+         FROM items i2
+         CROSS JOIN locations l2
+         WHERE i2.is_active = 1 AND l2.is_active = 1
+       ) k
+       JOIN items i ON i.item_id = k.item_id
+       JOIN locations l ON l.location_id = k.location_id
+       LEFT JOIN stocks s
+         ON s.item_id = k.item_id AND s.location_id = k.location_id
        ${where}
-       GROUP BY s.item_id, s.location_id
+       GROUP BY k.item_id, k.location_id, i.item_name, i.category,
+                i.is_consumable, l.location_name
        ORDER BY i.item_name ASC, l.location_name ASC`,
       params
     );

@@ -195,7 +195,7 @@ export default function DataMaster() {
     setPesan("");
     setProsesId(`${jenis}-${row.id}`);
     try {
-      const path = jenis === "alat" ? `/items/${row.id}` : `/lokasi/${row.id}`;
+      const path = jenis === "alat" ? `/items/${row.id}` : `/locations/${row.id}`;
       const baru = Number(row.is_active) ? 0 : 1;
       await kirim(path, "PATCH", { is_active: baru });
       await muat();

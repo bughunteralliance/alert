@@ -24,6 +24,9 @@
   /* Teks di atas --brand */
   --on-brand: #f4f7f3;
 
+  /* Warna ilustrasi garis di atas --brand (DESIGN.md bagian 4). */
+  --ilustrasi: #d6e5d9;
+
   /* Tipografi */
   --head: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
   --body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;

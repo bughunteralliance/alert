@@ -4,10 +4,11 @@
 
 const router = require("express").Router();
 const c = require("./controller");
-const { requireAuth } = require("../../middleware/auth");
+const { requireRole } = require("../../middleware/auth");
 
-// Data stok dan data master hanya untuk staf yang sudah login.
-router.use(requireAuth);
+// Data stok dan data master hanya untuk admin dan kepala gudang.
+// Pembatasan di server, bukan hanya menyembunyikan menu di UI.
+router.use(requireRole("admin", "kepala_gudang"));
 
 // Stok per toko (halaman 11)
 router.get("/stocks", c.listStok);
