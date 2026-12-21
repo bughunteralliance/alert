@@ -4,13 +4,17 @@
 -- Data percobaan untuk antrean cuci, antrean packing, dan laporan.
 -- BUKAN data klien. Nama toko, pelanggan, dan nomor telepon karangan.
 --
--- Jalankan setelah 01_schema.sql, 02_seed.sql, dan 04_seed_users_dev.sql:
+-- Jalankan setelah 01_schema.sql, 02_seed.sql, 03_seed_dev.sql, dan
+-- 04_seed_users_dev.sql. Nilai DB_PASS dimuat dari .env, jangan ditulis
+-- di file ini:
 --
---   cmd /c "docker compose exec -T db mysql --default-character-set=utf8mb4 -u root -pRahasiaTeteng alert_db < database\dev\05_seed_operasional_dev.sql"
+--   docker compose exec -T db mysql --default-character-set=utf8mb4 \
+--     -u root -p"$DB_PASS" alert_db < database/dev/05_seed_operasional_dev.sql
 --
 -- Hapus isinya (urutan penting karena foreign key):
 --   DELETE FROM stock_movements; DELETE FROM damaged_items;
---   DELETE FROM payments; DELETE FROM booking_details; DELETE FROM bookings;
+--   DELETE FROM payments; DELETE FROM booking_details;
+--   DELETE FROM bookings; DELETE FROM customers;
 --   DELETE FROM stocks; DELETE FROM locations;
 -- ==========================================
 
@@ -44,37 +48,77 @@ FROM (
 JOIN items i ON i.slug = s.slug
 JOIN locations l ON l.location_name = s.lokasi;
 
--- ---------- Pesanan percobaan ----------
--- ALT-A1B2C3: sudah dikonfirmasi, masuk antrean packing.
--- ALT-D4E5F6: sudah kembali, masuk antrean cuci.
--- ALT-G7H8I9: selesai, dipakai untuk laporan.
-INSERT IGNORE INTO bookings
-  (booking_code, customer_name, customer_phone, rental_start, rental_end, status, total_amount)
-VALUES
-  ('ALT-A1B2C3', 'Rina Percobaan', '081200000001',
-   CURDATE() - INTERVAL 2 DAY, CURDATE() + INTERVAL 1 DAY, 'dikonfirmasi', 84000),
-  ('ALT-D4E5F6', 'Budi Percobaan', '081200000002',
-   CURDATE() - INTERVAL 5 DAY, CURDATE() - INTERVAL 2 DAY, 'kembali', 61000),
-  ('ALT-G7H8I9', 'Sari Percobaan', '081200000003',
-   CURDATE() - INTERVAL 10 DAY, CURDATE() - INTERVAL 7 DAY, 'selesai', 120000);
+-- ---------- Pelanggan percobaan ----------
+-- Harus masuk sebelum bookings karena bookings memakai customer_id.
+INSERT IGNORE INTO customers (customer_name, phone, customer_type, address) VALUES
+  ('Rina Percobaan', '081200000001', 'Perorangan', '[alamat percobaan]'),
+  ('Budi Percobaan', '081200000002', 'Perorangan', '[alamat percobaan]'),
+  ('Sari Percobaan', '081200000003', 'Perorangan', '[alamat percobaan]');
 
-INSERT IGNORE INTO booking_details (booking_id, item_id, qty, price_per_day)
-SELECT b.booking_id, i.item_id, d.qty, d.harga
+-- ---------- Pesanan percobaan ----------
+-- ALT-A1B2C3: akan datang, sudah dikonfirmasi, masuk antrean packing.
+-- ALT-D4E5F6: sudah kembali, selesai.
+-- ALT-G7H8I9: selesai, dipakai untuk laporan.
+--
+-- Tanggal ditulis eksplisit per baris, bukan selisih hari yang bisa
+-- terbalik: rental_end < rental_start ditolak chk_booking_dates, dan
+-- INSERT IGNORE membuang barisnya tanpa suara.
+INSERT IGNORE INTO bookings
+  (booking_code, customer_id, pickup_location_id, booking_date,
+   rental_start, rental_end, pickup_date, actual_return_date,
+   penalty_amount, booking_status, total_amount)
+SELECT b.booking_code, c.customer_id, l.location_id, b.dibuat,
+       b.mulai, b.selesai, b.pickup, b.kembali, 0, b.status, b.total
 FROM (
-            SELECT 'ALT-A1B2C3' AS kode, 'tenda-2-orang' AS slug, 2 AS qty, 30000 AS harga
-  UNION ALL SELECT 'ALT-A1B2C3', 'kompor-gas',       1, 12000
-  UNION ALL SELECT 'ALT-D4E5F6', 'tenda-4-orang',    1, 45000
-  UNION ALL SELECT 'ALT-D4E5F6', 'matras-foil',      2,  8000
-  UNION ALL SELECT 'ALT-G7H8I9', 'carrier-45l',      2, 20000
+            SELECT 'ALT-A1B2C3' AS booking_code, '081200000001' AS phone,
+                   'Toko 1' AS lokasi,
+                   NOW() - INTERVAL 2 DAY AS dibuat,
+                   DATE_ADD(CURDATE(), INTERVAL 2 DAY) AS mulai,
+                   DATE_ADD(CURDATE(), INTERVAL 4 DAY) AS selesai,
+                   DATE_ADD(CURDATE(), INTERVAL 2 DAY) AS pickup,
+                   CAST(NULL AS DATE) AS kembali,
+                   'Terkonfirmasi' AS status, 84000 AS total
+  UNION ALL SELECT 'ALT-D4E5F6', '081200000002', 'Toko 1',
+                   NOW() - INTERVAL 5 DAY,
+                   DATE_SUB(CURDATE(), INTERVAL 5 DAY),
+                   DATE_SUB(CURDATE(), INTERVAL 2 DAY),
+                   DATE_SUB(CURDATE(), INTERVAL 5 DAY),
+                   DATE_SUB(CURDATE(), INTERVAL 2 DAY),
+                   'Selesai', 61000
+  UNION ALL SELECT 'ALT-G7H8I9', '081200000003', 'Toko 2',
+                   NOW() - INTERVAL 10 DAY,
+                   DATE_SUB(CURDATE(), INTERVAL 10 DAY),
+                   DATE_SUB(CURDATE(), INTERVAL 7 DAY),
+                   DATE_SUB(CURDATE(), INTERVAL 10 DAY),
+                   DATE_SUB(CURDATE(), INTERVAL 7 DAY),
+                   'Selesai', 120000
+) AS b
+JOIN customers c ON c.phone = b.phone
+JOIN locations l ON l.location_name = b.lokasi;
+
+-- ---------- Rincian pesanan ----------
+-- subtotal WAJIB diisi karena ERD menjadikannya NOT NULL.
+INSERT IGNORE INTO booking_details
+  (booking_id, item_id, location_id, quantity, rental_price, subtotal)
+SELECT b.booking_id, i.item_id, l.location_id, d.qty, d.harga, d.qty * d.harga
+FROM (
+            SELECT 'ALT-A1B2C3' AS kode, 'tenda-2-orang' AS slug, 'Toko 1' AS lokasi,
+                   2 AS qty, 30000 AS harga
+  UNION ALL SELECT 'ALT-A1B2C3', 'kompor-gas',    'Toko 1', 1, 12000
+  UNION ALL SELECT 'ALT-D4E5F6', 'tenda-4-orang', 'Toko 1', 1, 45000
+  UNION ALL SELECT 'ALT-D4E5F6', 'matras-foil',   'Toko 1', 2,  8000
+  UNION ALL SELECT 'ALT-G7H8I9', 'carrier-45l',   'Toko 2', 2, 20000
 ) AS d
 JOIN bookings b ON b.booking_code = d.kode
-JOIN items i ON i.slug = d.slug;
+JOIN items i ON i.slug = d.slug
+JOIN locations l ON l.location_name = d.lokasi;
 
 -- ---------- Pembayaran ----------
 INSERT IGNORE INTO payments (booking_id, payment_type, amount, paid_at, note)
 SELECT b.booking_id, p.tipe, p.jumlah, NOW() - INTERVAL p.hari DAY, p.catatan
 FROM (
-            SELECT 'ALT-A1B2C3' AS kode, 'dp' AS tipe, 60000 AS jumlah, 2 AS hari, 'DP 50 persen' AS catatan
+            SELECT 'ALT-A1B2C3' AS kode, 'dp' AS tipe, 60000 AS jumlah, 2 AS hari,
+                   'DP 50 persen' AS catatan
   UNION ALL SELECT 'ALT-G7H8I9', 'pelunasan', 120000, 7, 'Lunas'
 ) AS p
 JOIN bookings b ON b.booking_code = p.kode;

@@ -7,15 +7,13 @@
 
 const pool = require("../../db/pool");
 
-// Status pesanan, single source of truth dari README.
+// Status pesanan, single source of truth dari ERD dan README.
 const STATUS_PESANAN = [
-  "menunggu",
-  "teralokasi",
-  "dikonfirmasi",
-  "diserahkan",
-  "kembali",
-  "selesai",
-  "dibatalkan",
+  "Menunggu Konfirmasi",
+  "Terkonfirmasi",
+  "Aktif",
+  "Selesai",
+  "Dibatalkan",
 ];
 
 // Baris antrean cuci: unit yang sedang berstatus `cuci` (DESIGN.md 12).
@@ -46,20 +44,21 @@ exports.antreanCuci = async () => {
 // Dua query, bukan N+1: ambil pesanan dulu, lalu semua detailnya sekaligus.
 exports.antreanPacking = async () => {
   const [pesanan] = await pool.query(
-    `SELECT booking_id, booking_code, customer_name,
-            DATE_FORMAT(rental_start, '%Y-%m-%d') AS rental_start,
-            DATE_FORMAT(rental_end, '%Y-%m-%d') AS rental_end,
-            status
-     FROM bookings
-     WHERE status IN ('teralokasi', 'dikonfirmasi')
-     ORDER BY rental_start, booking_id`
+    `SELECT b.booking_id, b.booking_code, c.customer_name,
+            DATE_FORMAT(b.rental_start, '%Y-%m-%d') AS rental_start,
+            DATE_FORMAT(b.rental_end, '%Y-%m-%d') AS rental_end,
+            b.booking_status
+     FROM bookings b
+     JOIN customers c ON c.customer_id = b.customer_id
+     WHERE b.booking_status = 'Terkonfirmasi'
+     ORDER BY b.rental_start, b.booking_id`
   );
 
   if (!pesanan.length) return [];
 
   const id = pesanan.map((p) => p.booking_id);
   const [detail] = await pool.query(
-    `SELECT bd.booking_id, bd.qty,
+    `SELECT bd.booking_id, bd.quantity,
             i.item_id, i.item_name, i.unit
      FROM booking_details bd
      JOIN items i ON i.item_id = bd.item_id
@@ -75,7 +74,7 @@ exports.antreanPacking = async () => {
       itemId: d.item_id,
       itemName: d.item_name,
       unit: d.unit,
-      qty: Number(d.qty),
+      qty: Number(d.quantity),
     });
   }
 
@@ -85,7 +84,7 @@ exports.antreanPacking = async () => {
     customerName: p.customer_name,
     rentalStart: p.rental_start,
     rentalEnd: p.rental_end,
-    status: p.status,
+    status: p.booking_status,
     items: perPesanan.get(p.booking_id) || [],
   }));
 };
@@ -94,9 +93,9 @@ exports.antreanPacking = async () => {
 // tetap dikirim bernilai 0, bukan dihilangkan.
 exports.laporan = async () => {
   const [perStatus] = await pool.query(
-    `SELECT status, COUNT(*) AS jumlah
+    `SELECT booking_status, COUNT(*) AS jumlah
      FROM bookings
-     GROUP BY status`
+     GROUP BY booking_status`
   );
 
   const [perPembayaran] = await pool.query(
@@ -113,7 +112,7 @@ exports.laporan = async () => {
 
   const pesanan = Object.fromEntries(STATUS_PESANAN.map((s) => [s, 0]));
   for (const row of perStatus) {
-    if (row.status in pesanan) pesanan[row.status] = Number(row.jumlah);
+    if (row.booking_status in pesanan) pesanan[row.booking_status] = Number(row.jumlah);
   }
 
   const pembayaran = {
