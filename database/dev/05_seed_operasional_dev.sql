@@ -114,31 +114,46 @@ JOIN items i ON i.slug = d.slug
 JOIN locations l ON l.location_name = d.lokasi;
 
 -- ---------- Pembayaran ----------
-INSERT IGNORE INTO payments (booking_id, payment_type, amount, paid_at, note)
-SELECT b.booking_id, p.tipe, p.jumlah, NOW() - INTERVAL p.hari DAY, p.catatan
+-- status 'lunas' karena baris ini mewakili uang yang sudah masuk.
+-- Tanpa UNIQUE (booking_id, payment_type), pengulangan dicegah NOT EXISTS.
+INSERT INTO payments (booking_id, payment_type, amount, method, status, paid_at, note)
+SELECT b.booking_id, p.tipe, p.jumlah, 'tunai', 'lunas',
+       NOW() - INTERVAL p.hari DAY, p.catatan
 FROM (
             SELECT 'ALT-A1B2C3' AS kode, 'dp' AS tipe, 60000 AS jumlah, 2 AS hari,
                    'DP 50 persen' AS catatan
   UNION ALL SELECT 'ALT-G7H8I9', 'pelunasan', 120000, 7, 'Lunas'
 ) AS p
-JOIN bookings b ON b.booking_code = p.kode;
+JOIN bookings b ON b.booking_code = p.kode
+WHERE NOT EXISTS (
+  SELECT 1 FROM payments pay
+  WHERE pay.booking_id = b.booking_id
+    AND pay.payment_type = p.tipe
+    AND pay.note = p.catatan
+);
 
 -- ---------- Riwayat pergerakan stok ----------
+-- Bentuk mengikuti stock_movements versi modul pesanan: satu baris per
+-- kejadian dengan booking_id, arah, dan kondisi unit.
 INSERT INTO stock_movements
-  (item_id, from_location_id, to_location_id, qty, movement_type, note, created_by)
-SELECT i.item_id, fl.location_id, tl.location_id, m.qty, m.tipe, m.catatan, u.user_id
+  (booking_id, item_id, location_id, movement_type, direction, qty,
+   item_condition, moved_at, note, recorded_by)
+SELECT b.booking_id, i.item_id, l.location_id, m.tipe, m.arah, m.qty,
+       m.kondisi, NOW() - INTERVAL m.hari DAY, m.catatan, u.user_id
 FROM (
-            SELECT 'tenda-2-orang' AS slug, 'Toko 1' AS dari, NULL AS ke, 2 AS qty,
-                   'keluar' AS tipe, 'Keluar untuk ALT-D4E5F6' AS catatan
-  UNION ALL SELECT 'tenda-2-orang', 'Toko 1', NULL, 2, 'cuci',    'Masuk antrean cuci ALT-D4E5F6'
-  UNION ALL SELECT 'tenda-4-orang', 'Toko 1', NULL, 1, 'keluar',  'Keluar untuk ALT-D4E5F6'
-  UNION ALL SELECT 'tenda-2-orang', 'Toko 1', NULL, 2, 'packing', 'Disiapkan untuk ALT-A1B2C3'
-  UNION ALL SELECT 'kompor-gas',    'Toko 1', NULL, 1, 'packing', 'Disiapkan untuk ALT-A1B2C3'
-  UNION ALL SELECT 'carrier-45l',   'Toko 2', NULL, 1, 'rusak',   'Tali carrier putus'
+            SELECT 'ALT-D4E5F6' AS kode, 'tenda-2-orang' AS slug, 'Toko 1' AS lokasi,
+                   2 AS qty, 'serah_terima' AS tipe, 'keluar' AS arah,
+                   'baik' AS kondisi, 5 AS hari, 'Keluar untuk ALT-D4E5F6' AS catatan
+  UNION ALL SELECT 'ALT-D4E5F6', 'tenda-2-orang', 'Toko 1', 2, 'pengembalian', 'masuk', 'baik', 2, 'Masuk antrean cuci ALT-D4E5F6'
+  UNION ALL SELECT 'ALT-D4E5F6', 'tenda-4-orang', 'Toko 1', 1, 'serah_terima', 'keluar', 'baik', 5, 'Keluar untuk ALT-D4E5F6'
+  UNION ALL SELECT 'ALT-D4E5F6', 'tenda-4-orang', 'Toko 1', 1, 'pengembalian', 'masuk', 'baik', 2, 'Kembali dari ALT-D4E5F6'
+  UNION ALL SELECT 'ALT-A1B2C3', 'tenda-2-orang', 'Toko 1', 2, 'alokasi', 'keluar', 'baik', 1, 'Disiapkan untuk ALT-A1B2C3'
+  UNION ALL SELECT 'ALT-A1B2C3', 'kompor-gas',    'Toko 1', 1, 'alokasi', 'keluar', 'baik', 1, 'Disiapkan untuk ALT-A1B2C3'
+  UNION ALL SELECT NULL,        'carrier-45l',   'Toko 2', 1, 'rusak', 'keluar', 'rusak_berat', 3, 'Tali carrier putus'
 ) AS m
 JOIN items i ON i.slug = m.slug
-LEFT JOIN locations fl ON fl.location_name = m.dari
-LEFT JOIN locations tl ON tl.location_name = m.ke
+JOIN locations l ON l.location_name = m.lokasi
+LEFT JOIN bookings b ON b.booking_code = m.kode
 LEFT JOIN users u ON u.username = 'admin'
 WHERE NOT EXISTS (
   SELECT 1 FROM stock_movements sm WHERE sm.note = m.catatan

@@ -206,7 +206,8 @@ Aturan kepemilikan lengkap ada di **AGENTS.md**. Ringkasnya:
 ### Modul Administrasi Pesanan & Pembayaran (Daniel) · `backend/src/modules/pesanan/`
 - **Tabel:** `payments`, `stock_movements`
 - **Halaman:** 07-10 (Inbox, Detail & DP, Serah Terima, Pengembalian)
-- **Status:** belum mulai
+- **Status:** backend diporting dari branch pesanan; endpoint `/api/payments`
+  dan `/api/stock-movements` jalan, halaman 07-10 belum
 
 ### Modul Persediaan & Data Master (Vico) · `backend/src/modules/persediaan/`
 - **Tabel:** `items`, `locations`, `stocks`, `damaged_items`
