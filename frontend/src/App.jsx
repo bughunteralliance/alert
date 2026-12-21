@@ -8,6 +8,8 @@
 import { Routes, Route } from "react-router-dom";
 import Katalog from "./pages/Katalog";
 import Login from "./pages/Login";
+import Cuci from "./pages/Cuci";
+import Laporan from "./pages/Laporan";
 import StafSegeraHadir from "./pages/StafSegeraHadir";
 
 export default function App() {
@@ -19,9 +21,9 @@ export default function App() {
       {/* Tujuan setelah login per peran (DESIGN.md bagian 5.3) */}
       <Route path="/admin/pesanan" element={<StafSegeraHadir />} />
       <Route path="/admin/stok" element={<StafSegeraHadir />} />
-      <Route path="/cuci" element={<StafSegeraHadir />} />
+      <Route path="/cuci" element={<Cuci />} />
       <Route path="/packing" element={<StafSegeraHadir />} />
-      <Route path="/laporan" element={<StafSegeraHadir />} />
+      <Route path="/laporan" element={<Laporan />} />
     </Routes>
   );
 }
