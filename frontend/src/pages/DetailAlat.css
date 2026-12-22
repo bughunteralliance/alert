@@ -1,38 +1,95 @@
-/* Gaya halaman 02 Detail alat.
+/* Gaya halaman 02 Detail alat, mengikuti wireframe 02-detail-item.html.
 
-   Kelas bersama (wadah, catatan, tag, pesan-state, tombol-teks, garis-mati)
-   sudah ada di Katalog.css dan base.css. Tidak diduplikasi di sini: dua
-   definisi untuk satu kelas membuat perubahan berikutnya harus dikerjakan
-   dua kali, dan cepat atau lambat keduanya berbeda.
+   Susunan: remah roti, lalu dua kolom. Kiri berisi foto, judul, harga, dan
+   tabel spesifikasi, di bawahnya panel "Ketersediaan per toko". Kanan berisi
+   panel "Masukkan ke pesanan" dan banner putus-putus.
 
-   Semua target sentuh minimal 44px, sesuai DESIGN.md bagian 11. */
+   Kelas bersama (wadah, sr-only, tag, pesan-state, tombol-teks, garis-mati)
+   tidak diduplikasi di sini: .wadah/.sr-only ada di base.css, .tag di
+   Katalog.css, dan kelas keadaan sudah dipindah ke base.css supaya halaman ini
+   tetap bergaya walau dibuka langsung dari tautan tanpa lewat katalog.
+
+   Semua target sentuh minimal 44px, sesuai DESIGN.md bagian 11.
+
+   Tiga kelas memakai awalan `alat-`, bukan `detail-`: .alat-kepala,
+   .alat-remah, dan .alat-label. Sebabnya CSS di aplikasi ini global — semua
+   CSS halaman ikut termuat karena rutenya diimpor statis — dan
+   DetailPesanan.css sudah memakai .detail-kepala, .detail-remah, serta
+   .detail-label untuk hal yang berbeda. Nama yang sama membuat halaman detail
+   alat tampil sebagai flex dengan gap 8px, bukan dua kolom. Awalan `alat-`
+   memisahkan keduanya tanpa menyentuh halaman pesanan milik orang lain. */
 
 .detail-utama {
-  padding-block: 20px 40px;
+  padding-block: 16px 40px;
 }
 
-.detail-kembali {
+/* ---------- Remah roti ---------- */
+
+.alat-remah {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.alat-remah a {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
   color: var(--muted);
-  font-size: 15px;
   text-decoration: underline;
 }
 
-.detail-kembali:hover {
+.alat-remah a:hover {
   color: var(--ink);
 }
 
-/* ---------- Kepala: foto dan keterangan ---------- */
+.alat-remah [aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+}
 
-.detail-kepala {
+/* ---------- Kerangka dua kolom ---------- */
+
+/* Tabel ketersediaan ada di bawah foto (kolom kiri) tapi panel pilih di kanan
+   setinggi keduanya. grid-template-areas dipakai supaya di layar kecil panel
+   pilih bisa naik ke atas tabel lewat satu baris media query, tanpa mengubah
+   urutan elemen di HTML — urutan DOM yang diacak akan mengacaukan urutan baca
+   pembaca layar. */
+.detail-kolom {
   display: grid;
-  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+  grid-template-areas:
+    "kepala sisi"
+    "stok sisi";
+  gap: 24px 28px;
+  align-items: start;
+}
+
+.alat-kepala {
+  grid-area: kepala;
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
   gap: 28px;
   align-items: start;
-  margin: 4px 0 30px;
 }
+
+.detail-sisi {
+  grid-area: sisi;
+  display: grid;
+  gap: 16px;
+  position: sticky;
+  top: 16px;
+}
+
+.detail-stok {
+  grid-area: stok;
+}
+
+/* ---------- Foto ---------- */
 
 .detail-foto {
   aspect-ratio: 4 / 3;
@@ -51,31 +108,17 @@
   width: 58%;
 }
 
+/* ---------- Keterangan alat ---------- */
+
 .detail-info h1 {
-  font-size: clamp(30px, 5vw, 46px);
+  font-size: clamp(28px, 4vw, 42px);
   font-weight: 700;
   line-height: 1.02;
-  margin: 2px 0 10px;
-}
-
-.detail-kategori {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.detail-spek {
-  margin: 0 0 14px;
-  font-size: 16px;
-  color: var(--muted);
-  max-width: 52ch;
+  margin: 0 0 10px;
 }
 
 .detail-harga {
-  margin: 0 0 12px;
+  margin: 0;
   font-size: 22px;
   font-weight: 600;
 }
@@ -86,43 +129,181 @@
   color: var(--muted);
 }
 
-.detail-label {
+.detail-harga-contoh {
+  margin: 2px 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.alat-label {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   min-height: 22px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
-.detail-pilih {
-  min-height: 48px;
-  padding: 0 24px;
-  border: 1.5px solid var(--btn);
-  border-radius: var(--radius-kecil);
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
+.detail-garis {
+  border: 0;
+  border-top: 1.5px solid var(--line);
+  margin: 0 0 14px;
 }
 
-.detail-pilih:hover {
-  background: var(--sel);
+/* Daftar spesifikasi dua kolom: label di kiri, nilai di kanan. dt/dd dipakai
+   supaya hubungan label-nilai terbaca pembaca layar, bukan sekadar tabel
+   visual dari div. */
+.detail-spek {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 20px;
+  margin: 0 0 14px;
+  font-size: 16px;
 }
 
-.detail-pilih[aria-pressed="true"] {
-  background: var(--btn);
-  border-color: var(--btn);
-  color: var(--bt);
+.detail-spek dt {
+  color: var(--muted);
 }
 
-/* ---------- Tabel stok ---------- */
+.detail-spek dd {
+  margin: 0;
+}
 
-.detail-stok h2 {
-  font-size: 24px;
+.detail-petunjuk {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- Panel ---------- */
+
+.detail-panel {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+.detail-panel-judul {
+  font-size: 20px;
   font-weight: 600;
   margin: 0 0 12px;
 }
+
+.detail-panel-isi {
+  display: grid;
+  gap: 12px;
+}
+
+/* ---------- Kotak centang pilih alat ---------- */
+
+/* Baris centang dibuat setinggi 48px dan selebar panel: satu-satunya aksi
+   utama halaman ini harus paling mudah ditekan, termasuk di ponsel. */
+.detail-centang {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-kecil);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.detail-centang:has(input:checked) {
+  border-color: var(--btn);
+  background: var(--sel);
+}
+
+.detail-centang input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--btn);
+  cursor: pointer;
+}
+
+.detail-batalkan {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.detail-batalkan:hover {
+  color: var(--ink);
+}
+
+.detail-lanjut {
+  display: grid;
+  gap: 2px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--btn);
+  border-radius: var(--radius-kecil);
+  background: var(--btn);
+  color: var(--bt);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* Tombol lanjut memang belum bisa dipakai: halaman form pesanan belum ada.
+   Dinonaktifkan, bukan disembunyikan — menghilangkan tombol membuat orang
+   mengira alurnya berhenti di sini.
+
+   Keadaan nonaktif memakai warna sendiri, bukan opacity: teks putih di atas
+   latar gelap yang dipudarkan jadi abu-abu tidak lolos kontras, padahal teks
+   itulah yang menjelaskan kenapa tombolnya mati. */
+.detail-lanjut:disabled {
+  background: var(--sel);
+  border-color: var(--line);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.detail-lanjut small {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.detail-kembali {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-kecil);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.detail-kembali:hover {
+  background: var(--sel);
+}
+
+/* Banner putus-putus dari wireframe: pengingat bahwa pengajuan pesanan terjadi
+   di katalog, bukan di halaman ini. */
+.detail-banner {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius-kecil);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- Tabel ketersediaan ---------- */
 
 .tabel-stok {
   width: 100%;
@@ -131,19 +312,18 @@
   border: 1.5px solid var(--line);
   border-radius: var(--radius-kecil);
   overflow: hidden;
-  margin-bottom: 12px;
 }
 
 .tabel-stok th,
 .tabel-stok td {
-  padding: 12px 14px;
+  padding: 11px 12px;
   text-align: left;
   border-bottom: 1px solid var(--line);
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .tabel-stok thead th {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -154,8 +334,15 @@
 /* Header kolom angka ikut rata kanan seperti isinya. Kalau dibiarkan rata
    kiri, judul kolom dan angkanya berdiri di dua sisi berbeda dan mata harus
    melompat untuk mencocokkan. */
-.tabel-stok thead th:last-child {
+.tabel-stok .num {
   text-align: right;
+  white-space: nowrap;
+}
+
+/* Ready adalah angka yang dicari pelanggan; cuci dan packing hanya penjelas.
+   Ditebalkan supaya mata mendarat di kolom itu lebih dulu. */
+.tabel-stok .num-utama {
+  font-weight: 700;
 }
 
 .tabel-stok tbody tr:last-child th,
@@ -164,31 +351,25 @@
 }
 
 .tabel-stok tbody th {
-  font-weight: 500;
+  font-weight: 600;
 }
 
-.tabel-stok td {
-  text-align: right;
-  white-space: nowrap;
-}
-
-/* Baris habis tetap tampil, tapi tidak dibiarkan terbaca sama seperti baris
-   yang ada stoknya. Teks "(habis)" di kolom kanan yang menanggung artinya,
-   warna hanya penguat. */
-.tabel-stok tr[data-habis="true"] td {
+/* Catatan jaminan menempel pada tabel, bukan di kaki halaman: klien mengeluh
+   pelanggan membaca angka online sebagai janji stok. */
+.detail-catatan {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--muted);
-}
-
-.detail-total {
-  margin: 0 0 16px;
-  font-size: 16px;
+  border-left: 3px solid var(--sage);
+  padding-left: 12px;
 }
 
 /* ---------- Keadaan memuat ---------- */
 
 .detail-memuat {
   display: grid;
-  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
   gap: 28px;
   align-items: start;
   margin-top: 8px;
@@ -199,25 +380,92 @@
   background-color: var(--sel);
 }
 
-/* ---------- Layar kecil ---------- */
+/* ---------- Layar sedang: panel pilih turun ke bawah, tetap di atas tabel ---------- */
+
+@media (max-width: 900px) {
+  .detail-kolom {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "kepala"
+      "sisi"
+      "stok";
+    gap: 20px;
+  }
+
+  .detail-sisi {
+    position: static;
+  }
+}
 
 @media (max-width: 720px) {
-  .detail-kepala,
+  .alat-kepala,
   .detail-memuat {
     grid-template-columns: 1fr;
     gap: 18px;
   }
+}
 
-  .detail-foto {
-    max-width: 100%;
-  }
+/* ---------- Layar kecil: tabel jadi daftar per toko ---------- */
 
-  .detail-pilih {
+/* Lima kolom tidak akan terbaca di lebar 390px tanpa geser ke samping, dan
+   tabel yang harus digeser membuat kolom kanan tidak pernah terlihat. Jadi
+   setiap baris berubah jadi satu blok dengan label di kiri dan angka di kanan;
+   isinya sama, hanya susunannya yang berbeda. Label diambil dari atribut
+   data-label supaya tidak perlu menulis ulang teks kolom di JavaScript. */
+@media (max-width: 640px) {
+  .tabel-stok,
+  .tabel-stok tbody,
+  .tabel-stok tr,
+  .tabel-stok th,
+  .tabel-stok td {
+    display: block;
     width: 100%;
   }
 
-  .tabel-stok th,
-  .tabel-stok td {
-    padding: 11px 12px;
+  .tabel-stok thead {
+    display: none;
+  }
+
+  .tabel-stok {
+    border: 0;
+    background: none;
+    border-radius: 0;
+  }
+
+  .tabel-stok tr {
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-kecil);
+    background: var(--surface);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .tabel-stok tbody th {
+    border: 0;
+    padding: 0 0 6px;
+    font-size: 16px;
+  }
+
+  .tabel-stok tbody td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border: 0;
+    padding: 4px 0;
+    text-align: right;
+  }
+
+  .tabel-stok tbody td::before {
+    content: attr(data-label);
+    text-align: left;
+    font-size: 14px;
+    color: var(--muted);
+    /* Label tidak boleh menyusut sampai menempel ke angkanya; kalau tidak
+       cukup ruang, nilainya yang turun ke baris berikut. */
+    flex: 0 0 auto;
+  }
+
+  .tabel-stok tbody tr:last-child {
+    margin-bottom: 0;
   }
 }

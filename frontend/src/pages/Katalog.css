@@ -414,52 +414,10 @@
   background-color: var(--sel);
 }
 
-.garis-mati {
-  display: block;
-  height: 14px;
-  border-radius: 6px;
-  background: var(--sel);
-  margin: 8px 0;
-}
-
-.garis-judul {
-  width: 70%;
-  height: 22px;
-}
-
-.garis-pendek {
-  width: 45%;
-}
-
 /* ---------- Keadaan galat dan kosong ---------- */
 
-.pesan-state {
-  text-align: center;
-  padding: 48px 16px;
-  color: var(--muted);
-}
-
-.pesan-state-teks {
-  margin: 0 0 8px;
-  font-size: 16px;
-}
-
-.tombol-teks {
-  min-height: 44px;
-  padding: 8px 16px;
-  border: 0;
-  border-radius: var(--radius-kecil);
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.tombol-teks:hover {
-  background: var(--sel);
-}
+/* .garis-mati, .pesan-state, .tombol-teks pindah ke styles/base.css karena
+   dipakai juga oleh halaman detail alat. */
 
 /* ---------- Bar pilihan ---------- */
 
