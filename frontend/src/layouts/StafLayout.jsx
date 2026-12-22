@@ -86,7 +86,15 @@ export default function StafLayout({
           <div className="staf-grup">
             <p className="staf-grup-judul">Tugas saya</p>
             <ul>
-              {peran === "tim_cuci" || peran === "admin" ? (
+              {peran === "staff" || peran === "admin" ? (
+                <li>
+                  <NavLink to="/dashboard" className="staf-menu-item">
+                    <span>Dashboard</span>
+                  </NavLink>
+                </li>
+              ) : null}
+
+              {peran === "staff" || peran === "admin" ? (
                 <li>
                   <NavLink to="/cuci" className="staf-menu-item">
                     <span>Antrean cuci</span>
@@ -99,7 +107,7 @@ export default function StafLayout({
                 </li>
               ) : null}
 
-              {peran === "tim_packing" || peran === "admin" ? (
+              {peran === "staff" || peran === "admin" ? (
                 <li>
                   <NavLink to="/packing" className="staf-menu-item">
                     <span>Antrean packing</span>
@@ -120,7 +128,7 @@ export default function StafLayout({
                 </li>
               ) : null}
 
-              {peran && !["tim_cuci", "tim_packing", "pemilik", "admin"].includes(peran) ? (
+              {peran && !["staff", "pemilik", "admin"].includes(peran) ? (
                 <li>
                   <span className="staf-menu-item staf-segera" aria-disabled="true">
                     <span>Antrean</span>
