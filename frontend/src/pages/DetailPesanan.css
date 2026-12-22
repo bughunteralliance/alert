@@ -1,0 +1,82 @@
+/* Gaya khusus halaman 08 Detail Pesanan. Widget umum ada di AdminLayout.css. */
+
+.detail-remah {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.detail-remah a {
+  color: inherit;
+}
+
+.detail-kepala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+.detail-kode {
+  margin: 0;
+  font-size: 34px;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.detail-kartu {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-kecil);
+  background: var(--surface);
+}
+
+.detail-unit {
+  margin-bottom: 12px;
+}
+
+.detail-unit p {
+  margin: 4px 0;
+}
+
+.detail-label {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.detail-angka {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-kecil {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.detail-aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+
+.detail-sub {
+  margin: 20px 0 8px;
+  font-size: 22px;
+}

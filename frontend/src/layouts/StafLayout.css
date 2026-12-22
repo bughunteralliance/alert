@@ -1,0 +1,289 @@
+/* Gaya kerangka staf: sidebar 260px dan area utama.
+
+   Dua kolom di layar lebar, satu kolom di bawah 900px. Semua warna lewat
+   token DESIGN.md, target sentuh minimal 44px. */
+
+.staf-halaman {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* ---------- Sidebar ---------- */
+
+.staf-sisi {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 14px 14px;
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+}
+
+.staf-merek {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 4px;
+}
+
+.staf-logo {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font: 600 16px/1 var(--head);
+  letter-spacing: 0.04em;
+}
+
+.staf-merek b {
+  font: 600 24px/1 var(--head);
+  letter-spacing: 0.14em;
+}
+
+.staf-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.staf-grup-judul {
+  margin: 0 0 6px;
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.staf-menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.staf-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-left: 3px solid transparent;
+  border-radius: 0 8px 8px 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.staf-menu-item > span:first-child {
+  flex: 1;
+}
+
+.staf-menu-item:hover {
+  background: var(--sel);
+}
+
+.staf-menu-item[aria-current="page"] {
+  background: var(--surface);
+  border-left-color: var(--ink);
+  font-weight: 700;
+}
+
+.staf-lencana {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.staf-segera {
+  color: var(--muted);
+  cursor: default;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+}
+
+.staf-segera:hover {
+  background: transparent;
+}
+
+.staf-segera small {
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.staf-kaki {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.staf-keluar {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-kecil);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.staf-keluar:hover:not(:disabled) {
+  background: var(--sel);
+}
+
+.staf-keluar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Area utama ---------- */
+
+.staf-utama {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.staf-atas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px var(--sisi);
+  background: var(--brand);
+  color: var(--on-brand);
+  /* Kontur peta gunung, motif identitas ALERT (DESIGN.md bagian 4). */
+  background-image: repeating-radial-gradient(
+    ellipse at 92% 30%,
+    transparent 0 14px,
+    rgb(255 255 255 / 0.08) 14px 15px
+  );
+}
+
+.staf-judul {
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 700;
+}
+
+.staf-akun {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+
+.staf-pill {
+  padding: 3px 10px;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.staf-nama {
+  opacity: 0.92;
+}
+
+.staf-konten {
+  flex: 1;
+  padding: 22px var(--sisi) 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.staf-info {
+  margin: 0;
+  color: var(--muted);
+}
+
+.staf-galat {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-kecil);
+  background: var(--warn);
+  color: var(--wi);
+}
+
+.staf-terlarang {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.staf-tautan {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- Ponsel ---------- */
+
+@media (max-width: 900px) {
+  .staf-halaman {
+    grid-template-columns: 1fr;
+  }
+
+  .staf-sisi {
+    position: static;
+    height: auto;
+    gap: 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .staf-menu {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .staf-menu ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .staf-menu-item {
+    border-left: 0;
+    border-radius: 8px;
+  }
+
+  .staf-kaki {
+    margin-top: 0;
+  }
+}
