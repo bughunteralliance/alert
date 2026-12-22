@@ -1,0 +1,178 @@
+/* Gaya halaman 14 Laporan.
+
+   Angka ringkas di atas, tabel rekap di bawah, lalu bagian yang perlu
+   tindakan. Oranye hanya dipakai untuk penanda barang rusak, satu kelompok
+   per layar (DESIGN.md 2). */
+
+.lap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lap h2 {
+  font-size: 28px;
+}
+
+.lap-angka {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.lap-kartu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.lap-label {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.lap-nilai {
+  font: 600 40px/1 var(--head);
+  color: var(--ink);
+}
+
+.lap-catatan {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* ---------- Memuat ---------- */
+
+.lap-skeleton span {
+  display: block;
+  height: 14px;
+  border-radius: 6px;
+  background: var(--sel);
+}
+
+.lap-skeleton span:first-child {
+  width: 55%;
+}
+
+.lap-skeleton span:last-child {
+  width: 35%;
+  height: 34px;
+}
+
+/* ---------- Galat ---------- */
+
+.lap-galat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 18px;
+  background: var(--warn);
+  color: var(--wi);
+  border-radius: var(--radius);
+}
+
+.lap-galat p {
+  margin: 0;
+}
+
+.lap-ulangi {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-kecil);
+  background: var(--btn);
+  color: var(--bt);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ---------- Tabel ---------- */
+
+.lap-tabel-bungkus {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.lap-tabel {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  font-size: 15px;
+}
+
+.lap-tabel th,
+.lap-tabel td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.lap-tabel thead th {
+  background: var(--sel);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.lap-tabel td:not(:first-child),
+.lap-tabel thead th:not(:first-child),
+.lap-tabel tfoot td {
+  text-align: right;
+}
+
+.lap-tabel tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.lap-tabel tfoot th,
+.lap-tabel tfoot td {
+  font-weight: 700;
+  border-bottom: 0;
+}
+
+/* ---------- Perlu perhatian ---------- */
+
+.lap-perhatian {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.lap-daftar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lap-daftar li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.lap-tanda {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--alert);
+}
