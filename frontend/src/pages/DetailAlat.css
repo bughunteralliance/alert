@@ -1,0 +1,223 @@
+/* Gaya halaman 02 Detail alat.
+
+   Kelas bersama (wadah, catatan, tag, pesan-state, tombol-teks, garis-mati)
+   sudah ada di Katalog.css dan base.css. Tidak diduplikasi di sini: dua
+   definisi untuk satu kelas membuat perubahan berikutnya harus dikerjakan
+   dua kali, dan cepat atau lambat keduanya berbeda.
+
+   Semua target sentuh minimal 44px, sesuai DESIGN.md bagian 11. */
+
+.detail-utama {
+  padding-block: 20px 40px;
+}
+
+.detail-kembali {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 15px;
+  text-decoration: underline;
+}
+
+.detail-kembali:hover {
+  color: var(--ink);
+}
+
+/* ---------- Kepala: foto dan keterangan ---------- */
+
+.detail-kepala {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  margin: 4px 0 30px;
+}
+
+.detail-foto {
+  aspect-ratio: 4 / 3;
+  background: var(--brand);
+  border-radius: var(--radius);
+  display: grid;
+  place-items: center;
+  background-image: repeating-radial-gradient(
+    ellipse at 30% 40%,
+    transparent 0 14px,
+    rgb(255 255 255 / 0.09) 14px 15px
+  );
+}
+
+.detail-foto .ilustrasi {
+  width: 58%;
+}
+
+.detail-info h1 {
+  font-size: clamp(30px, 5vw, 46px);
+  font-weight: 700;
+  line-height: 1.02;
+  margin: 2px 0 10px;
+}
+
+.detail-kategori {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.detail-spek {
+  margin: 0 0 14px;
+  font-size: 16px;
+  color: var(--muted);
+  max-width: 52ch;
+}
+
+.detail-harga {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.detail-harga small {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.detail-label {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 22px;
+  margin-bottom: 18px;
+}
+
+.detail-pilih {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1.5px solid var(--btn);
+  border-radius: var(--radius-kecil);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.detail-pilih:hover {
+  background: var(--sel);
+}
+
+.detail-pilih[aria-pressed="true"] {
+  background: var(--btn);
+  border-color: var(--btn);
+  color: var(--bt);
+}
+
+/* ---------- Tabel stok ---------- */
+
+.detail-stok h2 {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.tabel-stok {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-kecil);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.tabel-stok th,
+.tabel-stok td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+}
+
+.tabel-stok thead th {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--sel);
+}
+
+/* Header kolom angka ikut rata kanan seperti isinya. Kalau dibiarkan rata
+   kiri, judul kolom dan angkanya berdiri di dua sisi berbeda dan mata harus
+   melompat untuk mencocokkan. */
+.tabel-stok thead th:last-child {
+  text-align: right;
+}
+
+.tabel-stok tbody tr:last-child th,
+.tabel-stok tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tabel-stok tbody th {
+  font-weight: 500;
+}
+
+.tabel-stok td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Baris habis tetap tampil, tapi tidak dibiarkan terbaca sama seperti baris
+   yang ada stoknya. Teks "(habis)" di kolom kanan yang menanggung artinya,
+   warna hanya penguat. */
+.tabel-stok tr[data-habis="true"] td {
+  color: var(--muted);
+}
+
+.detail-total {
+  margin: 0 0 16px;
+  font-size: 16px;
+}
+
+/* ---------- Keadaan memuat ---------- */
+
+.detail-memuat {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  margin-top: 8px;
+}
+
+.detail-foto-mati {
+  background-image: none;
+  background-color: var(--sel);
+}
+
+/* ---------- Layar kecil ---------- */
+
+@media (max-width: 720px) {
+  .detail-kepala,
+  .detail-memuat {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .detail-foto {
+    max-width: 100%;
+  }
+
+  .detail-pilih {
+    width: 100%;
+  }
+
+  .tabel-stok th,
+  .tabel-stok td {
+    padding: 11px 12px;
+  }
+}

@@ -345,10 +345,33 @@
   min-height: 22px;
 }
 
-/* Stok belum tersedia: pernyataan jujur, bukan angka karangan.
-   Warna netral, bukan oranye, karena ini bukan keadaan darurat. */
-.kartu-stok {
-  color: var(--muted);
+/* Dua aksi berdampingan di dasar kartu. Tombol pilih mengambil sisa lebar
+   karena itu aksi utama; tautan detail selebar isinya supaya tidak terlihat
+   sama penting. Keduanya tetap 44px agar bisa ditekan di ponsel. */
+.kartu-aksi {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.kartu-tautan {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-kecil);
+  color: var(--ink);
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.kartu-tautan:hover {
+  background: var(--sel);
+  border-color: var(--ink);
 }
 
 .tag {
@@ -360,7 +383,7 @@
 }
 
 .kartu-pilih {
-  margin-top: auto;
+  flex: 1;
   min-height: 44px;
   border: 1.5px solid var(--btn);
   border-radius: var(--radius-kecil);

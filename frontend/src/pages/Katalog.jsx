@@ -12,6 +12,11 @@ import ChipFilter from "../components/ChipFilter";
 import ItemCard from "../components/ItemCard";
 import { PesanGalat, PesanKosong, Skeleton } from "../components/CatalogStates";
 import SelectionBar from "../components/SelectionBar";
+import {
+  kosongkanPilihan,
+  toggleAlat,
+  usePilihan,
+} from "../components/pilihanAlat";
 import PublicLayout from "../layouts/PublicLayout";
 import "./Katalog.css";
 
@@ -21,7 +26,11 @@ export default function Katalog() {
   const [kategori, setKategori] = useState([]);
   const [kategoriAktif, setKategoriAktif] = useState("Semua");
   const [kataKunci, setKataKunci] = useState("");
-  const [terpilih, setTerpilih] = useState([]);
+
+  // Pilihan disimpan di luar komponen, bukan useState di sini: halaman 02
+  // juga menampilkan alat yang sama, dan pilihan harus bertahan saat orang
+  // membuka detail lalu kembali ke daftar.
+  const terpilih = usePilihan();
 
   // Hanya mengubah state setelah data datang, supaya pemanggilan pertama
   // dari effect tidak memicu render tambahan. Status awal sudah "memuat".
@@ -56,19 +65,6 @@ export default function Katalog() {
   function hapusFilter() {
     setKataKunci("");
     pilihKategori("Semua");
-  }
-
-  function toggleAlat(alatDipilih) {
-    setTerpilih((sebelumnya) => {
-      const sudahAda = sebelumnya.some((a) => a.id === alatDipilih.id);
-      return sudahAda
-        ? sebelumnya.filter((a) => a.id !== alatDipilih.id)
-        : [...sebelumnya, alatDipilih];
-    });
-  }
-
-  function kosongkan() {
-    setTerpilih([]);
   }
 
   // Pencarian menyaring hasil server, bukan menggantikannya, supaya chip
@@ -121,12 +117,13 @@ export default function Katalog() {
           onPilih={pilihKategori}
         />
 
-        {/* Dua keterbukaan yang harus jujur: stok belum ada, harga masih contoh.
-            Ditaruh di atas grid, bukan disembunyikan di footer, karena klien
-            mengeluh pelanggan menganggap angka online sebagai jaminan. */}
+        {/* Dua keterbukaan yang harus jujur: di mana angka stok bisa dilihat,
+            dan bahwa harga masih contoh. Ditaruh di atas grid, bukan
+            disembunyikan di footer, karena klien mengeluh pelanggan
+            menganggap angka online sebagai jaminan. */}
         <p className="catatan">
-          Angka stok belum tersedia di prototipe ini. Harga bertanda kurung siku
-          masih contoh, menunggu data dari klien. Konfirmasi ketersediaan
+          Stok per toko ada di halaman detail tiap alat. Harga bertanda kurung
+          siku masih contoh, menunggu data dari klien. Konfirmasi ketersediaan
           dilakukan admin setelah pesanan dikirim.
         </p>
 
@@ -159,7 +156,7 @@ export default function Katalog() {
         ) : null}
       </main>
 
-      <SelectionBar terpilih={terpilih} onKosongkan={kosongkan} />
+      <SelectionBar terpilih={terpilih} onKosongkan={kosongkanPilihan} />
     </PublicLayout>
   );
 }

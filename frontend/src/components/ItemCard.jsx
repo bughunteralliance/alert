@@ -4,9 +4,12 @@
    klien. Ini keputusan tampilan, bukan sekadar hiasan: angka contoh tidak
    boleh terbaca sebagai harga resmi.
 
-   Stok belum tersedia karena tabel `stocks` belum dibuat. Yang ditampilkan
-   adalah pernyataan jujur, bukan angka yang mengarang. */
+   Stok tidak ditampilkan di kartu, hanya di halaman detail. Bukan karena
+   datanya tidak ada, tapi karena angka yang bergerak setiap hari terbaca
+   seperti jaminan kalau muncul di daftar yang di-scroll cepat. Kartu
+   menautkan ke halaman 02, tempat angka itu diberi konteks. */
 
+import { Link } from "react-router-dom";
 import ItemIllustration from "./ItemIllustration";
 
 function rupiah(nilai) {
@@ -45,24 +48,29 @@ export default function ItemCard({ alat, dipilih, onToggle }) {
         </p>
 
         <div className="kartu-label">
-          {alat.isConsumable ? (
-            <span className="tag">Habis pakai</span>
-          ) : (
-            <span className="kartu-stok">Stok belum tersedia</span>
-          )}
-
+          {alat.isConsumable ? <span className="tag">Habis pakai</span> : null}
           {alat.isPackage ? <span className="tag">Paket</span> : null}
         </div>
 
-        <button
-          type="button"
-          className="kartu-pilih"
-          aria-pressed={dipilih ? "true" : "false"}
-          onClick={() => onToggle(alat)}
-        >
-          {dipilih ? "Dipilih" : "Pilih"}
-          <span className="sr-only"> {alat.name}</span>
-        </button>
+        {/* Dua aksi dengan tujuan berbeda, jadi dua elemen terpisah: tautan
+            untuk melihat, tombol untuk memilih. Satu elemen yang melakukan
+            dua hal membuat orang tidak bisa menebak apa yang akan terjadi. */}
+        <div className="kartu-aksi">
+          <Link className="kartu-tautan" to={`/alat/${alat.slug}`}>
+            Lihat detail
+            <span className="sr-only"> {alat.name}</span>
+          </Link>
+
+          <button
+            type="button"
+            className="kartu-pilih"
+            aria-pressed={dipilih ? "true" : "false"}
+            onClick={() => onToggle(alat)}
+          >
+            {dipilih ? "Dipilih" : "Pilih"}
+            <span className="sr-only"> {alat.name}</span>
+          </button>
+        </div>
       </div>
     </article>
   );
