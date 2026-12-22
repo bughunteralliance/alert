@@ -432,9 +432,19 @@ exports.cariByKode = async (kode) => {
   // membocorkan perbedaan antara "format salah" dan "tidak terdaftar".
   if (!bookingCode.isValid(bersih)) return null;
 
+  // DATE_FORMAT dipakai karena pool tidak memakai dateStrings: mysql2
+  // mengembalikan kolom DATE sebagai objek Date, dan String(Date).slice(0, 10)
+  // menghasilkan "Wed Dec 16" - nama hari, tanpa tahun. Frontend tidak bisa
+  // mem-parse bentuk itu. Modul operasional memakai pola yang sama
+  // (operasional.service.js), jadi di sini pun begitu. Mengaktifkan
+  // dateStrings global bukan pilihan: itu mengubah hasil untuk semua modul.
   const [kepala] = await pool.query(
-    `SELECT b.booking_id, b.booking_code, b.rental_start, b.rental_end,
-            b.pickup_date, b.actual_return_date, b.penalty_amount,
+    `SELECT b.booking_id, b.booking_code,
+            DATE_FORMAT(b.rental_start, '%Y-%m-%d') AS rental_start,
+            DATE_FORMAT(b.rental_end, '%Y-%m-%d') AS rental_end,
+            DATE_FORMAT(b.pickup_date, '%Y-%m-%d') AS pickup_date,
+            DATE_FORMAT(b.actual_return_date, '%Y-%m-%d') AS actual_return_date,
+            b.penalty_amount,
             b.booking_status, b.total_amount,
             c.customer_name, c.phone,
             l.location_name
@@ -463,12 +473,10 @@ exports.cariByKode = async (kode) => {
   return {
     code: b.booking_code,
     status: b.booking_status,
-    rentalStart: String(b.rental_start).slice(0, 10),
-    rentalEnd: String(b.rental_end).slice(0, 10),
-    pickupDate: b.pickup_date ? String(b.pickup_date).slice(0, 10) : null,
-    actualReturnDate: b.actual_return_date
-      ? String(b.actual_return_date).slice(0, 10)
-      : null,
+    rentalStart: b.rental_start,
+    rentalEnd: b.rental_end,
+    pickupDate: b.pickup_date || null,
+    actualReturnDate: b.actual_return_date || null,
     penaltyAmount: Number(b.penalty_amount),
     totalAmount: Number(b.total_amount),
     locationName: b.location_name,
