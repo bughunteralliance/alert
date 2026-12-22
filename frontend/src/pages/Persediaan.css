@@ -342,6 +342,22 @@
   min-width: 150px;
 }
 
+/* Thumbnail alat di tabel stok dan data master. */
+.alat-nama {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.alat-mini {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  object-fit: cover;
+  flex: none;
+}
+
 .tag-row {
   display: flex;
   gap: 4px;
@@ -547,6 +563,39 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+}
+
+/* Pratinjau gambar alat di form Data Master. */
+.gambar-utama img {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.gambar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.gambar-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gambar-slot img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 6px;
 }
 
 .check-row {

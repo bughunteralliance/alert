@@ -238,7 +238,12 @@ export default function StokPerToko() {
                 return (
                   <tr key={`${row.item_id}-${row.location_id}`}>
                     <th scope="row" className="sel-alat">
-                      <span>{row.item_nama}</span>
+                      <span className="alat-nama">
+                        {row.gambar ? (
+                          <img className="alat-mini" src={row.gambar} alt="" />
+                        ) : null}
+                        <span>{row.item_nama}</span>
+                      </span>
                       {row.is_habis_pakai ? (
                         <span className="tag">Habis pakai</span>
                       ) : null}
