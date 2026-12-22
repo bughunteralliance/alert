@@ -1,4 +1,5 @@
 const itemsService = require("../persediaan/items.service");
+const stocksReader = require("./stocks.reader");
 
 // GET /api/catalog/items
 exports.listItems = async (req, res, next) => {
@@ -25,7 +26,28 @@ exports.getItem = async (req, res, next) => {
       return next(err);
     }
 
-    res.json({ data: item });
+    // Stok per toko ditempel di sini, bukan di dalam items.service.js.
+    // Berkas itu milik modul Persediaan dan bentuk return-nya sudah
+    // disepakati tidak boleh berubah, supaya modul pemakai tidak ikut
+    // diubah saat isinya berganti. Menambah kunci di controller membuat
+    // kontrak itu tetap utuh.
+    //
+    // Kalau pembacaan stok gagal, halaman tetap bisa menampilkan alatnya.
+    // Stok yang tidak terbaca bukan alasan menyembunyikan seluruh halaman,
+    // dan `stocks: null` membuat frontend membedakan "belum tahu" dari
+    // "nol ready".
+    let stocks = null;
+    try {
+      stocks = await stocksReader.readyPerLokasi(item.id);
+    } catch {
+      stocks = null;
+    }
+
+    const totalReady = stocks
+      ? stocks.reduce((jumlah, s) => jumlah + s.qtyReady, 0)
+      : null;
+
+    res.json({ data: { ...item, stocks, totalReady } });
   } catch (err) {
     next(err);
   }
