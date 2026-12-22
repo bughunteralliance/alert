@@ -117,12 +117,27 @@ export default function DetailAlat() {
 
             <div className="detail-kolom">
               <div className="alat-kepala">
-                <div className="detail-foto">
-                  <ItemIllustration
-                    kategori={alat.category}
-                    isPackage={alat.isPackage}
-                    nama={alat.name}
-                  />
+                <div className="detail-galeri">
+                  <div className="detail-foto">
+                    <ItemIllustration
+                      kategori={alat.category}
+                      isPackage={alat.isPackage}
+                      nama={alat.name}
+                    />
+                  </div>
+
+                  {/* Satu foto utama + tiga slot opsional. Slot kosong tetap
+                      ditampilkan sebagai kotak bergaris putus-putus: klien perlu
+                      melihat bahwa fotonya memang belum diisi, bukan bahwa
+                      halaman ini cuma punya satu gambar. */}
+                  <div className="detail-rol">
+                    {[2, 3, 4].map((n) => (
+                      <div key={n} className="detail-foto-kosong">
+                        <span>Foto {n}</span>
+                        <small>opsional</small>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 <div className="detail-info">
@@ -158,8 +173,9 @@ export default function DetailAlat() {
                   </dl>
 
                   <p className="detail-petunjuk">
-                    Galeri foto belum ada dari klien. Ilustrasi di atas hanya
-                    penanda jenis alat, bukan foto barang sebenarnya.
+                    Galeri foto belum ada dari klien. Foto utama masih ilustrasi
+                    penanda jenis alat, bukan foto barang sebenarnya; tiga slot
+                    di bawahnya disiapkan untuk foto tambahan dan boleh kosong.
                   </p>
                 </div>
               </div>
