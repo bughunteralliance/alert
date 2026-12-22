@@ -132,7 +132,7 @@ export default function StokPerToko() {
   }
 
   return (
-    <StaffLayout judul="Stok per toko">
+    <StaffLayout judul="Dashboard">
       <div className="hal-head">
         <p className="hal-desc">
           Stok dipecah per status unit. Satu titik mewakili satu unit.

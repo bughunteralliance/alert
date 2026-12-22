@@ -8,6 +8,15 @@ import "./AdminLayout.css";
 // branch ini tampil sebagai teks "segera hadir", bukan tautan mati.
 const MENU = [
   {
+    grup: "Data",
+    peran: ["admin", "kepala_gudang"],
+    items: [
+      { label: "Dashboard", to: "/admin/stok" },
+      { label: "Barang rusak", to: "/admin/rusak" },
+      { label: "Data master", to: "/admin/master" },
+    ],
+  },
+  {
     grup: "Operasional",
     peran: ["admin"],
     items: [
@@ -16,18 +25,16 @@ const MENU = [
       { label: "Pengembalian", to: "/admin/kembali" },
     ],
   },
-  {
-    grup: "Data",
-    peran: ["admin", "kepala_gudang"],
-    items: [
-      { label: "Stok per toko", to: "/admin/stok" },
-      { label: "Barang rusak", to: "/admin/rusak" },
-      { label: "Data master", to: "/admin/master" },
-    ],
-  },
 ];
 
-const SIAP = new Set(["/admin/pesanan", "/admin/keluar", "/admin/kembali"]);
+const SIAP = new Set([
+  "/admin/pesanan",
+  "/admin/keluar",
+  "/admin/kembali",
+  "/admin/stok",
+  "/admin/rusak",
+  "/admin/master",
+]);
 
 export default function AdminLayout({ judul, peranDiizinkan = ["admin"], children }) {
   const navigate = useNavigate();
