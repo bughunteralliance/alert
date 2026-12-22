@@ -38,7 +38,7 @@ exports.getItem = async (req, res, next) => {
     // "nol ready".
     let stocks = null;
     try {
-      stocks = await stocksReader.readyPerLokasi(item.id);
+      stocks = await stocksReader.stokPerLokasi(item.id);
     } catch {
       stocks = null;
     }

@@ -86,21 +86,29 @@ exports.qtyReadyBanyak = async (itemIds, locationId) => {
   return new Map(rows.map((r) => [r.item_id, Number(r.ready)]));
 };
 
-// Stok ready satu alat di SEMUA toko, untuk tabel stok halaman 02 Detail alat.
+// Stok satu alat di SEMUA toko, untuk tabel "Ketersediaan per toko" halaman 02.
 //
 // Query dimulai dari `locations`, bukan dari `stocks`, dan memakai LEFT JOIN.
-// Alasannya: toko yang stok ready-nya nol HARUS tetap muncul sebagai baris
-// bernilai 0. Kalau query dimulai dari stocks, toko tanpa baris ready hilang
-// dari tabel, dan pembaca menyimpulkan tokonya tidak ada — padahal artinya
-// "habis di toko itu". Wireframe 02 meminta keadaan "habis di kedua toko"
-// ditampilkan, jadi baris nol itu bagian dari jawaban, bukan sampah.
+// Alasannya: toko yang stoknya kosong HARUS tetap muncul sebagai baris bernilai
+// 0. Kalau query dimulai dari stocks, toko tanpa baris hilang dari tabel, dan
+// pembaca menyimpulkan tokonya tidak ada — padahal artinya "habis di toko itu".
+// Wireframe 02 meminta keadaan "habis di kedua toko" ditampilkan, jadi baris
+// nol itu bagian dari jawaban, bukan sampah.
+//
+// Tiga status diambil sekaligus, bukan hanya ready: wireframe 02 sengaja
+// menampilkan cuci dan packing supaya customer tahu kenapa angka ready kecil
+// (kepastian ready baru muncul sekitar dua hari setelah barang kembali).
+// Satu query dengan SUM(CASE ...) lebih murah daripada tiga query terpisah
+// untuk setiap toko.
 //
 // Hanya toko aktif yang dihitung: toko yang sudah ditutup tidak boleh muncul
 // sebagai pilihan pengambilan.
-exports.readyPerLokasi = async (itemId) => {
+exports.stokPerLokasi = async (itemId) => {
   const [rows] = await pool.query(
     `SELECT l.location_id, l.location_name,
-            COALESCE(SUM(CASE WHEN s.status = 'ready' THEN s.qty ELSE 0 END), 0) AS ready
+            COALESCE(SUM(CASE WHEN s.status = 'ready'   THEN s.qty ELSE 0 END), 0) AS ready,
+            COALESCE(SUM(CASE WHEN s.status = 'cuci'    THEN s.qty ELSE 0 END), 0) AS cuci,
+            COALESCE(SUM(CASE WHEN s.status = 'packing' THEN s.qty ELSE 0 END), 0) AS packing
      FROM locations l
      LEFT JOIN stocks s
             ON s.location_id = l.location_id AND s.item_id = ?
@@ -114,5 +122,7 @@ exports.readyPerLokasi = async (itemId) => {
     locationId: row.location_id,
     locationName: row.location_name,
     qtyReady: Number(row.ready),
+    qtyCuci: Number(row.cuci),
+    qtyPacking: Number(row.packing),
   }));
 };
