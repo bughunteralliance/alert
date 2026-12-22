@@ -53,6 +53,9 @@ const POLA_TANGGAL = /^\d{4}-\d{2}-\d{2}$/;
 // memanggilnya tanpa melewati form.
 const HARI_MINIMAL = 2;
 
+// Batas atas lama sewa. Lihat alasannya di periksaTanggal().
+const HARI_MAKSIMAL = 30;
+
 // Tanggal "hari ini" dihitung pada zona waktu toko (Asia/Jakarta), bukan zona
 // server. Server bisa saja berjalan di UTC, dan pada pukul 00:00-07:00 WIB
 // tanggal UTC masih kemarin - cukup untuk meloloskan pesanan H-1 yang
@@ -74,11 +77,50 @@ function tambahHari(tanggalISO, jumlah) {
   return d.toISOString().slice(0, 10);
 }
 
-function periksaTanggal(rentalStart, rentalEnd) {
-  if (!POLA_TANGGAL.test(String(rentalStart)) || !POLA_TANGGAL.test(String(rentalEnd))) {
-    const err = new Error("Tanggal harus berformat YYYY-MM-DD");
+// ---------------------------------------------------------------------------
+// TANGGAL MUSTAHIL: 2027-02-30 LOLOS new Date()
+// ---------------------------------------------------------------------------
+// `new Date("2027-02-30T00:00:00Z")` TIDAK menghasilkan Invalid Date. JavaScript
+// membuang kelebihan hari ke bulan berikutnya, jadi hasilnya 2027-03-02. Akibatnya
+// tanggal yang tidak ada di kalender lolos validasi, lalu ditolak MySQL dengan
+// ERROR 1292 - yang sampai ke pengguna sebagai 500 plus pesan SQL mentah.
+//
+// Sudah diuji sebelum perbaikan ini: POST rentalStart=2027-02-30 -> 500
+// "Incorrect date value: '2027-02-30' for column 'rental_start'".
+//
+// Satu-satunya cara mendeteksinya adalah membandingkan balik hasil parse dengan
+// teks aslinya (round-trip). Kalau `toISOString()` tidak mengembalikan teks yang
+// sama, tanggal itu tidak ada.
+function pastikanTanggalNyata(tanggal, label) {
+  const d = new Date(`${tanggal}T00:00:00Z`);
+
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== tanggal) {
+    const err = new Error(`${label} bukan tanggal yang ada di kalender: ${tanggal}`);
     err.status = 400;
     throw err;
+  }
+}
+
+function periksaTanggal(rentalStart, rentalEnd) {
+  // Tipe diperiksa SEBELUM regex, bukan lewat String(). `String(["2026-12-23"])`
+  // menghasilkan "2026-12-23" sehingga array lolos regex, lolos perbandingan
+  // string, dan tersimpan sebagai tanggal sementara respons menggemakan array.
+  // Sudah diuji: rentalStart=["2026-12-23"] -> 201 dan DB berisi 2026-12-23.
+  for (const [nilai, label] of [
+    [rentalStart, "Tanggal mulai"],
+    [rentalEnd, "Tanggal kembali"],
+  ]) {
+    if (typeof nilai !== "string") {
+      const err = new Error(`${label} harus berupa teks berformat YYYY-MM-DD`);
+      err.status = 400;
+      throw err;
+    }
+    if (!POLA_TANGGAL.test(nilai)) {
+      const err = new Error(`${label} harus berformat YYYY-MM-DD`);
+      err.status = 400;
+      throw err;
+    }
+    pastikanTanggalNyata(nilai, label);
   }
 
   const hariIni = tanggalHariIniJakarta();
@@ -95,7 +137,27 @@ function periksaTanggal(rentalStart, rentalEnd) {
 
   // hitungHari juga menolak rental_end < rental_start. Dipanggil di sini
   // supaya pesan galatnya muncul sebelum query apa pun berjalan.
-  return pricing.hitungHari(rentalStart, rentalEnd);
+  const jumlahHari = pricing.hitungHari(rentalStart, rentalEnd);
+
+  // -------------------------------------------------------------------------
+  // BATAS ATAS LAMA SEWA
+  // -------------------------------------------------------------------------
+  // Tanpa batas ini, rentalEnd=2100-01-01 diterima: 26.673 hari, total
+  // Rp800 juta, dan di atas itu nilai meluap ke DECIMAL(12,2) lalu berubah
+  // menjadi 500. Angka plafonnya BUKAN dari klien - belum pernah ditanyakan.
+  // 30 hari dipilih sebagai pagar teknis supaya luapan tidak terjadi dan
+  // antrean admin tidak diisi pesanan yang mustahil dilayani.
+  //
+  // TODO: ganti dengan kebijakan klien setelah dikonfirmasi.
+  if (jumlahHari > HARI_MAKSIMAL) {
+    const err = new Error(
+      `Lama sewa maksimal ${HARI_MAKSIMAL} hari. Hubungi toko untuk sewa lebih lama.`
+    );
+    err.status = 400;
+    throw err;
+  }
+
+  return jumlahHari;
 }
 
 // ---------------------------------------------------------------------------
