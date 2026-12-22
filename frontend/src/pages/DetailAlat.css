@@ -72,7 +72,9 @@
 .alat-kepala {
   grid-area: kepala;
   display: grid;
-  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  /* Dua kolom berbagi lebar, bukan foto selebar 320px mati: di layar lebar
+     foto ikut membesar dan keterangan tidak jadi baris teks sepanjang 1200px. */
+  grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
   gap: 28px;
   align-items: start;
 }
@@ -157,6 +159,9 @@
   grid-template-columns: max-content minmax(0, 1fr);
   gap: 8px 20px;
   margin: 0 0 14px;
+  /* Nilai spesifikasi pendek-pendek; tanpa batas ini kolomnya ikut melebar
+     sampai 700px dan label-nilai terlihat berjauhan. */
+  max-width: 46ch;
   font-size: 16px;
 }
 
@@ -170,6 +175,9 @@
 
 .detail-petunjuk {
   margin: 0;
+  /* Di layar lebar panel ketersediaan selebar 1200px lebih; baris sepanjang itu
+     bikin mata kehilangan tempat saat pindah baris. */
+  max-width: 68ch;
   font-size: 14px;
   line-height: 1.5;
   color: var(--muted);
@@ -331,6 +339,19 @@
   background: var(--sel);
 }
 
+/* Di layar lebar tabel ini selebar ~1200px. Tanpa lebar kolom, angka dan judul
+   kolomnya berjauhan sampai ratusan piksel dan mata harus melompat untuk
+   mencocokkan. Kolom angka dikunci, sisa ruang diberikan ke kolom teks. */
+.tabel-stok thead th.num {
+  width: 132px;
+}
+
+/* Nama toko pendek ("Toko 1"); tanpa lebar kolom ia menelan lebih dari separuh
+   tabel dan sisa ruang justru dirampas dari kolom estimasi. */
+.tabel-stok thead th:first-child {
+  width: 240px;
+}
+
 /* Header kolom angka ikut rata kanan seperti isinya. Kalau dibiarkan rata
    kiri, judul kolom dan angkanya berdiri di dua sisi berbeda dan mata harus
    melompat untuk mencocokkan. */
@@ -358,6 +379,7 @@
    pelanggan membaca angka online sebagai janji stok. */
 .detail-catatan {
   margin: 0;
+  max-width: 68ch;
   font-size: 14px;
   line-height: 1.5;
   color: var(--muted);
@@ -369,7 +391,7 @@
 
 .detail-memuat {
   display: grid;
-  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
   gap: 28px;
   align-items: start;
   margin-top: 8px;

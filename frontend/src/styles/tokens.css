@@ -31,9 +31,15 @@
   --head: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
   --body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* Kerangka */
-  --lebar: 1120px;
-  --sisi: 20px;
+  /* Kerangka.
+     --lebar cuma batas atas, bukan lebar tetap: di layar 1920 dulu isi
+     terkunci 1120px sehingga menyisakan 400px kosong di kiri dan kanan. Batas
+     atas tetap dipasang supaya di monitor ultrawide baris teks tidak jadi
+     sepanjang layar dan susah dibaca.
+     --sisi ikut melebar bersama layar: 16px di ponsel, sampai 48px di desktop,
+     supaya isi tidak menempel ke tepi layar besar. */
+  --lebar: 1680px;
+  --sisi: clamp(16px, 3vw, 48px);
   --radius: 14px;
   --radius-kecil: 10px;
 

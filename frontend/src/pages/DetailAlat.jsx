@@ -256,9 +256,7 @@ export default function DetailAlat() {
                             <th scope="col" className="num">
                               Sedang packing
                             </th>
-                            <th scope="col" className="num">
-                              Estimasi ready berikutnya
-                            </th>
+                            <th scope="col">Estimasi ready berikutnya</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -286,9 +284,10 @@ export default function DetailAlat() {
                               >
                                 {s.qtyPacking}
                               </td>
-                              <td className="num" data-label="Estimasi ready">
-                                belum dihitung
-                              </td>
+                              {/* Kolom ini isinya kalimat, bukan angka: kalau
+                                  ikut kelas num teksnya rata kanan sementara
+                                  judul kolomnya rata kiri. */}
+                              <td data-label="Estimasi ready">belum dihitung</td>
                             </tr>
                           ))}
                         </tbody>
