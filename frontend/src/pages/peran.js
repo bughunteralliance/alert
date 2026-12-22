@@ -3,8 +3,7 @@
 
 const LABEL_PERAN = {
   admin: "Admin",
-  tim_cuci: "Tim cuci",
-  tim_packing: "Tim packing",
+  staff: "Staff",
   pemilik: "Pemilik",
   kepala_gudang: "Kepala gudang",
 };

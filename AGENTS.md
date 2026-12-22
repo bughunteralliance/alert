@@ -425,7 +425,7 @@ pemilik menurut modulnya. Nomor halaman mengikuti `DESIGN.md` bagian 7.
 | 01 Katalog, 02 Detail, 03 Form, 04 Terkirim, 05 Cek Status | katalog | `Katalog.jsx`, `DetailAlat.jsx`, dst |
 | 07-10 (Inbox, Detail & DP, Serah Terima, Pengembalian) | pesanan | `InboxPesanan.jsx`, dst |
 | 11, 15, 16 (Stok, Data Master, Barang Rusak) | persediaan | `StokPerToko.jsx`, dst |
-| 06, 12-14 (Login, Antrean Cuci/Packing, Laporan) | operasional | `Login.jsx`, dst |
+| 06, 12-14, Dashboard staff (Login, Antrean Cuci/Packing, Laporan) | operasional | `Login.jsx`, `Dashboard.jsx`, dst |
 
 `frontend/src/components/` dan `frontend/src/layouts/` milik bersama. Kalau
 mengubah komponen yang dipakai halaman orang lain (misalnya `ItemCard.jsx`

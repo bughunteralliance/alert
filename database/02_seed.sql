@@ -16,7 +16,6 @@ SET NAMES utf8mb4;
 -- INSERT IGNORE supaya aman dijalankan ulang tanpa menggandakan baris.
 INSERT IGNORE INTO roles (role_name, description) VALUES
   ('admin',         'Mengelola pesanan, serah terima, dan pengembalian'),
-  ('tim_cuci',      'Mengerjakan antrean cuci alat yang kembali'),
-  ('tim_packing',   'Menyiapkan dan mengecek kelengkapan pesanan'),
+  ('staff',         'Mengerjakan antrean cuci dan packing'),
   ('pemilik',       'Melihat laporan'),
   ('kepala_gudang', 'Mengatur stok per toko dan data master');

@@ -18,7 +18,7 @@ import StafLayout from "../layouts/StafLayout";
 import DialogPisahRusak from "./DialogPisahRusak";
 import "./Packing.css";
 
-const PERAN = ["tim_packing", "admin"];
+const PERAN = ["staff", "admin"];
 const BATAS_AWAL = 20;
 
 const BUTIR_SCREENING = [

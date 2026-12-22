@@ -9,8 +9,8 @@ import Katalog from "./pages/Katalog";
 import Login from "./pages/Login";
 import Cuci from "./pages/Cuci";
 import Packing from "./pages/Packing";
+import Dashboard from "./pages/Dashboard";
 import Laporan from "./pages/Laporan";
-import StafSegeraHadir from "./pages/StafSegeraHadir";
 import InboxPesanan from "./pages/InboxPesanan";
 import DetailPesanan from "./pages/DetailPesanan";
 import SerahTerima from "./pages/SerahTerima";
@@ -36,6 +36,7 @@ export default function App() {
       <Route path="/admin/stok" element={<StokPerToko />} />
       <Route path="/admin/master" element={<DataMaster />} />
       <Route path="/admin/rusak" element={<BarangRusak />} />
+      <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/cuci" element={<Cuci />} />
       <Route path="/packing" element={<Packing />} />
       <Route path="/laporan" element={<Laporan />} />

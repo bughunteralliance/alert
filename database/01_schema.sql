@@ -66,7 +66,7 @@ CREATE TABLE IF NOT EXISTS roles (
                               ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uq_roles_role_name (role_name),
   CONSTRAINT chk_roles_name CHECK (
-    role_name IN ('admin', 'tim_cuci', 'tim_packing', 'pemilik', 'kepala_gudang')
+    role_name IN ('admin', 'staff', 'pemilik', 'kepala_gudang')
   )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
