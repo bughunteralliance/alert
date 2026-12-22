@@ -1,6 +1,7 @@
 /* Kerangka halaman staf: sidebar kiri dan area utama kanan.
 
-   Dipakai halaman 12 (antrean cuci) dan 14 (laporan). Tanggung jawabnya:
+   Dipakai halaman 12 (antrean cuci), 13 (antrean packing), dan 14 (laporan).
+   Tanggung jawabnya:
    memeriksa sesi di server, menolak peran yang tidak berhak dengan pesan
    (bukan hanya menyembunyikan menu), dan menyediakan header, menu, serta
    tombol Keluar.
@@ -14,7 +15,13 @@ import { keluar, sesiSaatIni } from "../api/auth";
 import { labelPeran } from "../pages/peran";
 import "./StafLayout.css";
 
-export default function StafLayout({ judul, peranDiizinkan, lencanaCuci, children }) {
+export default function StafLayout({
+  judul,
+  peranDiizinkan,
+  lencanaCuci,
+  lencanaPacking,
+  children,
+}) {
   const navigate = useNavigate();
   const [status, setStatus] = useState("memuat"); // memuat | siap | terlarang | galat
   const [user, setUser] = useState(null);
@@ -92,6 +99,19 @@ export default function StafLayout({ judul, peranDiizinkan, lencanaCuci, childre
                 </li>
               ) : null}
 
+              {peran === "tim_packing" || peran === "admin" ? (
+                <li>
+                  <NavLink to="/packing" className="staf-menu-item">
+                    <span>Antrean packing</span>
+                    {lencanaPacking !== null && lencanaPacking !== undefined ? (
+                      <span className="staf-lencana" data-angka>
+                        {lencanaPacking}
+                      </span>
+                    ) : null}
+                  </NavLink>
+                </li>
+              ) : null}
+
               {peran === "pemilik" || peran === "admin" ? (
                 <li>
                   <NavLink to="/laporan" className="staf-menu-item">
@@ -100,7 +120,7 @@ export default function StafLayout({ judul, peranDiizinkan, lencanaCuci, childre
                 </li>
               ) : null}
 
-              {peran && !["tim_cuci", "pemilik", "admin"].includes(peran) ? (
+              {peran && !["tim_cuci", "tim_packing", "pemilik", "admin"].includes(peran) ? (
                 <li>
                   <span className="staf-menu-item staf-segera" aria-disabled="true">
                     <span>Antrean</span>

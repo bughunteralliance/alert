@@ -9,6 +9,7 @@ import { Routes, Route } from "react-router-dom";
 import Katalog from "./pages/Katalog";
 import Login from "./pages/Login";
 import Cuci from "./pages/Cuci";
+import Packing from "./pages/Packing";
 import Laporan from "./pages/Laporan";
 import StafSegeraHadir from "./pages/StafSegeraHadir";
 
@@ -22,7 +23,7 @@ export default function App() {
       <Route path="/admin/pesanan" element={<StafSegeraHadir />} />
       <Route path="/admin/stok" element={<StafSegeraHadir />} />
       <Route path="/cuci" element={<Cuci />} />
-      <Route path="/packing" element={<StafSegeraHadir />} />
+      <Route path="/packing" element={<Packing />} />
       <Route path="/laporan" element={<Laporan />} />
     </Routes>
   );
