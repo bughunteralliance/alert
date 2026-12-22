@@ -5,6 +5,15 @@ import { labelPeran } from "../pages/peran";
 
 const MENU = [
   {
+    grup: "Data",
+    peran: ["admin", "kepala_gudang"],
+    items: [
+      { label: "Dashboard", to: "/admin/stok" },
+      { label: "Barang rusak", to: "/admin/rusak" },
+      { label: "Data master", to: "/admin/master" },
+    ],
+  },
+  {
     grup: "Operasional",
     peran: ["admin"],
     items: [
@@ -13,19 +22,17 @@ const MENU = [
       { label: "Pengembalian", to: "/admin/kembali" },
     ],
   },
-  {
-    grup: "Data",
-    peran: ["admin", "kepala_gudang"],
-    items: [
-      { label: "Stok per toko", to: "/admin/stok" },
-      { label: "Barang rusak", to: "/admin/rusak" },
-      { label: "Data master", to: "/admin/master" },
-    ],
-  },
 ];
 
 // Halaman yang sudah jadi. Sisanya tampil "segera hadir", bukan tautan.
-const SIAP = new Set(["/admin/stok", "/admin/rusak", "/admin/master"]);
+const SIAP = new Set([
+  "/admin/stok",
+  "/admin/rusak",
+  "/admin/master",
+  "/admin/pesanan",
+  "/admin/keluar",
+  "/admin/kembali",
+]);
 
 // Dibatasi juga di server (routes.js memakai requireRole); ini hanya UX.
 const PERAN_DIIZINKAN = ["admin", "kepala_gudang"];
