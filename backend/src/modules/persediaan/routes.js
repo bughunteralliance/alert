@@ -18,11 +18,13 @@ router.post("/stocks/pindah", c.pindahStok);
 router.get("/items", c.listItems);
 router.post("/items", c.createItem);
 router.patch("/items/:id", c.updateItem);
+router.delete("/items/:id", c.deleteItem);
 
 // Data master toko
 router.get("/locations", c.listLokasi);
 router.post("/locations", c.createLokasi);
 router.patch("/locations/:id", c.updateLokasi);
+router.delete("/locations/:id", c.deleteLokasi);
 
 // Barang rusak (halaman 16)
 router.get("/damaged-items", c.listRusak);

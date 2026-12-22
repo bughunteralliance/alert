@@ -10,7 +10,6 @@ import Login from "./pages/Login";
 import Cuci from "./pages/Cuci";
 import Packing from "./pages/Packing";
 import Laporan from "./pages/Laporan";
-import StafSegeraHadir from "./pages/StafSegeraHadir";
 import InboxPesanan from "./pages/InboxPesanan";
 import DetailPesanan from "./pages/DetailPesanan";
 import SerahTerima from "./pages/SerahTerima";

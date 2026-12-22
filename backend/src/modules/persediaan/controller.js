@@ -427,6 +427,80 @@ exports.updateItem = async (req, res, next) => {
   }
 };
 
+exports.deleteItem = async (req, res, next) => {
+  let conn;
+  try {
+    const id = parseId(req.params.id, "id");
+    conn = await pool.getConnection();
+    await conn.beginTransaction();
+
+    const [itemRows] = await conn.query(
+      "SELECT item_name FROM items WHERE item_id = ? FOR UPDATE",
+      [id]
+    );
+    if (itemRows.length === 0) throw httpError(404, "Alat tidak ditemukan.");
+    const nama = itemRows[0].item_name;
+
+    const [stok] = await conn.query(
+      "SELECT COALESCE(SUM(qty), 0) AS jumlah FROM stocks WHERE item_id = ?",
+      [id]
+    );
+    if (Number(stok[0].jumlah) > 0) {
+      throw httpError(
+        409,
+        `Stok alat ${nama} masih ada (${stok[0].jumlah} unit). Kosongkan stok dulu sebelum menghapus.`
+      );
+    }
+    const [detail] = await conn.query(
+      "SELECT COUNT(*) AS jumlah FROM booking_details WHERE item_id = ?",
+      [id]
+    );
+    if (Number(detail[0].jumlah) > 0) {
+      throw httpError(
+        409,
+        `Alat ${nama} masih tercatat di detail pesanan dan tidak bisa dihapus. Nonaktifkan saja.`
+      );
+    }
+    const [gerak] = await conn.query(
+      "SELECT COUNT(*) AS jumlah FROM stock_movements WHERE item_id = ?",
+      [id]
+    );
+    if (Number(gerak[0].jumlah) > 0) {
+      throw httpError(
+        409,
+        `Alat ${nama} punya riwayat pergerakan stok dan tidak bisa dihapus. Nonaktifkan saja.`
+      );
+    }
+    const [rusak] = await conn.query(
+      "SELECT COUNT(*) AS jumlah FROM damaged_items WHERE item_id = ?",
+      [id]
+    );
+    if (Number(rusak[0].jumlah) > 0) {
+      throw httpError(
+        409,
+        `Alat ${nama} masih punya catatan barang rusak dan tidak bisa dihapus. Nonaktifkan saja.`
+      );
+    }
+
+    // Baris stok nol (dibuat otomatis per toko) aman ikut dihapus.
+    await conn.query("DELETE FROM stocks WHERE item_id = ?", [id]);
+    await conn.query("DELETE FROM items WHERE item_id = ?", [id]);
+
+    await conn.commit();
+    res.json({ message: `Alat ${nama} dihapus.` });
+  } catch (err) {
+    if (conn) await conn.rollback().catch(() => {});
+    if (err && err.errno === 1451) {
+      return next(
+        httpError(409, "Alat masih dipakai data lain dan tidak bisa dihapus. Nonaktifkan saja.")
+      );
+    }
+    next(err);
+  } finally {
+    if (conn) conn.release();
+  }
+};
+
 // ==========================================
 // LOCATIONS (DATA MASTER TOKO)
 // ==========================================
@@ -551,6 +625,90 @@ exports.updateLokasi = async (req, res, next) => {
     res.json({ data: rows[0] });
   } catch (err) {
     if (conn) await conn.rollback().catch(() => {});
+    next(err);
+  } finally {
+    if (conn) conn.release();
+  }
+};
+
+exports.deleteLokasi = async (req, res, next) => {
+  let conn;
+  try {
+    const id = parseId(req.params.id, "id");
+    conn = await pool.getConnection();
+    await conn.beginTransaction();
+
+    const [lokasiRows] = await conn.query(
+      "SELECT location_name FROM locations WHERE location_id = ? FOR UPDATE",
+      [id]
+    );
+    if (lokasiRows.length === 0) throw httpError(404, "Toko tidak ditemukan.");
+    const nama = lokasiRows[0].location_name;
+
+    const [stok] = await conn.query(
+      "SELECT COALESCE(SUM(qty), 0) AS jumlah FROM stocks WHERE location_id = ?",
+      [id]
+    );
+    if (Number(stok[0].jumlah) > 0) {
+      throw httpError(
+        409,
+        `Stok di ${nama} masih ada (${stok[0].jumlah} unit). Pindahkan atau kosongkan stok dulu sebelum menghapus.`
+      );
+    }
+    const [pesanan] = await conn.query(
+      "SELECT COUNT(*) AS jumlah FROM bookings WHERE pickup_location_id = ?",
+      [id]
+    );
+    if (Number(pesanan[0].jumlah) > 0) {
+      throw httpError(
+        409,
+        `Toko ${nama} masih dipakai di pesanan dan tidak bisa dihapus. Nonaktifkan saja.`
+      );
+    }
+    const [detail] = await conn.query(
+      "SELECT COUNT(*) AS jumlah FROM booking_details WHERE location_id = ?",
+      [id]
+    );
+    if (Number(detail[0].jumlah) > 0) {
+      throw httpError(
+        409,
+        `Toko ${nama} masih tercatat di detail pesanan dan tidak bisa dihapus. Nonaktifkan saja.`
+      );
+    }
+    const [gerak] = await conn.query(
+      "SELECT COUNT(*) AS jumlah FROM stock_movements WHERE location_id = ?",
+      [id]
+    );
+    if (Number(gerak[0].jumlah) > 0) {
+      throw httpError(
+        409,
+        `Toko ${nama} punya riwayat pergerakan stok dan tidak bisa dihapus. Nonaktifkan saja.`
+      );
+    }
+    const [rusak] = await conn.query(
+      "SELECT COUNT(*) AS jumlah FROM damaged_items WHERE location_id = ?",
+      [id]
+    );
+    if (Number(rusak[0].jumlah) > 0) {
+      throw httpError(
+        409,
+        `Toko ${nama} masih punya catatan barang rusak dan tidak bisa dihapus. Nonaktifkan saja.`
+      );
+    }
+
+    // Baris stok nol (dibuat otomatis per alat) aman ikut dihapus.
+    await conn.query("DELETE FROM stocks WHERE location_id = ?", [id]);
+    await conn.query("DELETE FROM locations WHERE location_id = ?", [id]);
+
+    await conn.commit();
+    res.json({ message: `Toko ${nama} dihapus.` });
+  } catch (err) {
+    if (conn) await conn.rollback().catch(() => {});
+    if (err && err.errno === 1451) {
+      return next(
+        httpError(409, "Toko masih dipakai data lain dan tidak bisa dihapus. Nonaktifkan saja.")
+      );
+    }
     next(err);
   } finally {
     if (conn) conn.release();

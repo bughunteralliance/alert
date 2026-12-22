@@ -279,6 +279,15 @@
   font-size: 14px;
 }
 
+.btn-hapus {
+  border-color: var(--err);
+  color: var(--err);
+}
+
+.btn-hapus:hover:not(:disabled) {
+  background: var(--warn);
+}
+
 /* ============ Tabel ============ */
 .table-wrap {
   overflow-x: auto;

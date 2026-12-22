@@ -41,6 +41,11 @@ export default function DataMaster() {
   const [formErr, setFormErr] = useState("");
   const [menyimpan, setMenyimpan] = useState(false);
 
+  const dialogHapusRef = useRef(null);
+  const [hapusTarget, setHapusTarget] = useState(null); // { jenis, id, nama }
+  const [hapusErr, setHapusErr] = useState("");
+  const [menghapus, setMenghapus] = useState(false);
+
   const muat = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -70,6 +75,12 @@ export default function DataMaster() {
       dialogRef.current?.showModal();
     }
   }, [mode]);
+
+  useEffect(() => {
+    if (hapusTarget) {
+      dialogHapusRef.current?.showModal();
+    }
+  }, [hapusTarget]);
 
   function bukaForm(jenis, row = null) {
     setFieldErrors({});
@@ -211,6 +222,38 @@ export default function DataMaster() {
     }
   }
 
+  function bukaHapus(jenis, row) {
+    setAksiErr("");
+    setPesan("");
+    setHapusErr("");
+    setHapusTarget({ jenis, id: row.id, nama: row.nama });
+  }
+
+  function tutupHapus() {
+    dialogHapusRef.current?.close();
+  }
+
+  async function konfirmasiHapus(e) {
+    e.preventDefault();
+    if (!hapusTarget) return;
+    const { jenis, id, nama } = hapusTarget;
+    setHapusErr("");
+    setMenghapus(true);
+    setProsesId(`${jenis}-${id}`);
+    try {
+      const path = jenis === "alat" ? `/items/${id}` : `/locations/${id}`;
+      await api(path, { method: "DELETE" });
+      tutupHapus();
+      await muat();
+      setPesan(`${jenis === "alat" ? "Alat" : "Toko"} ${nama} dihapus.`);
+    } catch (err) {
+      setHapusErr(err.message || "Gagal menghapus data. Coba lagi.");
+    } finally {
+      setMenghapus(false);
+      setProsesId(null);
+    }
+  }
+
   function fieldClass(nama) {
     return fieldErrors[nama] ? "input-salah" : undefined;
   }
@@ -219,7 +262,8 @@ export default function DataMaster() {
     <StaffLayout judul="Data master">
       <div className="hal-head">
         <p className="hal-desc">
-          Kelola daftar alat dan toko. Data yang dinonaktifkan tidak dihapus.
+          Kelola daftar alat dan toko. Data yang dinonaktifkan tetap tersimpan;
+          hapus permanen hanya untuk data yang tidak dipakai lagi.
         </p>
       </div>
 
@@ -337,6 +381,14 @@ export default function DataMaster() {
                         >
                           {Number(row.is_active) ? "Nonaktifkan" : "Aktifkan"}
                         </button>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-kecil btn-hapus"
+                          onClick={() => bukaHapus("alat", row)}
+                          disabled={prosesId === `alat-${row.id}`}
+                        >
+                          Hapus
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -386,6 +438,14 @@ export default function DataMaster() {
                         disabled={prosesId === `toko-${row.id}`}
                       >
                         {Number(row.is_active) ? "Nonaktifkan" : "Aktifkan"}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-kecil btn-hapus"
+                        onClick={() => bukaHapus("toko", row)}
+                        disabled={prosesId === `toko-${row.id}`}
+                      >
+                        Hapus
                       </button>
                     </div>
                   </td>
@@ -530,6 +590,49 @@ export default function DataMaster() {
               </button>
               <button type="submit" className="btn btn-primary" disabled={menyimpan}>
                 {menyimpan ? "Menyimpan..." : mode.id ? "Simpan perubahan" : "Simpan"}
+              </button>
+            </div>
+          </form>
+        </dialog>
+      )}
+
+      {hapusTarget && (
+        <dialog
+          ref={dialogHapusRef}
+          className="dialog"
+          aria-labelledby="judul-hapus"
+          onClose={() => {
+            setHapusTarget(null);
+            setHapusErr("");
+          }}
+        >
+          <form className="dialog-isi" onSubmit={konfirmasiHapus} noValidate>
+            <h2 id="judul-hapus">
+              Hapus {hapusTarget.jenis === "alat" ? "alat" : "toko"}?
+            </h2>
+            <p className="dialog-sub">
+              {hapusTarget.nama} akan dihapus permanen dan tidak bisa
+              dikembalikan. Data yang masih punya stok atau dipakai pesanan
+              akan ditolak.
+            </p>
+
+            {hapusErr && (
+              <p className="form-error" role="alert">
+                {hapusErr}
+              </p>
+            )}
+
+            <div className="dialog-aksi">
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={tutupHapus}
+                disabled={menghapus}
+              >
+                Batal
+              </button>
+              <button type="submit" className="btn btn-hapus" disabled={menghapus}>
+                {menghapus ? "Menghapus..." : "Hapus permanen"}
               </button>
             </div>
           </form>
