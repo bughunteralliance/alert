@@ -8,7 +8,7 @@ const operasional = require("./modules/operasional");
 const users = require("./modules/operasional/users.routes");
 const roles = require("./modules/operasional/roles.routes");
 const pesanan = require("./modules/pesanan");
-// const persediaan  = require("./modules/persediaan");
+const persediaan = require("./modules/persediaan");
 
 const app = express();
 app.use(express.json());
@@ -52,6 +52,9 @@ app.use("/api/payments", pesanan.payments);
 app.use("/api/stock-movements", pesanan.stockMovements);
 
 // ===== Persediaan (Vico) =====
+// URL memakai nama resource, bukan nama modul (AGENTS.md 4.2):
+// /api/items, /api/locations, /api/stocks, /api/damaged-items.
+app.use("/api", persediaan.routes);
 
 app.use(errorHandler); // harus paling bawah
 

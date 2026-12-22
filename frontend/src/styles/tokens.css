@@ -19,9 +19,13 @@
   --off: #8a968e;
   --warn: #f6efd9;
   --wi: #5c4a14;
+  --err: #8a2a13;
 
   /* Teks di atas --brand */
   --on-brand: #f4f7f3;
+
+  /* Warna ilustrasi garis di atas --brand (DESIGN.md bagian 4). */
+  --ilustrasi: #d6e5d9;
 
   /* Tipografi */
   --head: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
@@ -48,6 +52,7 @@
     --bt: #1c2921;
     --warn: #3a3519;
     --wi: #eadfae;
+    --err: #ffb4a2;
     color-scheme: dark;
   }
 }
@@ -63,6 +68,7 @@
   --bt: #1c2921;
   --warn: #3a3519;
   --wi: #eadfae;
+  --err: #ffb4a2;
   color-scheme: dark;
 }
 
@@ -77,5 +83,6 @@
   --bt: #ffffff;
   --warn: #f6efd9;
   --wi: #5c4a14;
+  --err: #8a2a13;
   color-scheme: light;
 }
