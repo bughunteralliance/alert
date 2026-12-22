@@ -1,0 +1,246 @@
+/* Gaya halaman 12 Antrean cuci.
+
+   Tabel data dengan header abu-abu terang, banner catatan bergaris kiri
+   tebal, dan filter pil. Oranye tidak dipakai karena tidak ada baris yang
+   melewati batas (DESIGN.md 2). Tabel bergulir horizontal di ponsel. */
+
+.cuci {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cuci-kepala {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cuci-kepala h2 {
+  font-size: 30px;
+}
+
+.cuci-ringkas {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* ---------- Banner catatan ---------- */
+
+.cuci-banner {
+  padding: 12px 16px;
+  background: var(--sel);
+  border-left: 4px solid var(--ink);
+  border-radius: 0 var(--radius-kecil) var(--radius-kecil) 0;
+}
+
+.cuci-banner p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.cuci-banner-bawah {
+  margin-top: 6px;
+}
+
+/* ---------- Filter dan pencarian ---------- */
+
+.cuci-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cuci-pil {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--btn);
+  color: var(--bt);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cuci-cari {
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
+.cuci-cari input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-kecil);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+/* ---------- Tabel ---------- */
+
+.cuci-tabel-bungkus {
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+.cuci-tabel {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.cuci-tabel th,
+.cuci-tabel td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.cuci-tabel thead th {
+  background: var(--sel);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.cuci-tabel tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.cuci-tabel td:nth-child(3) {
+  font-weight: 700;
+}
+
+.cuci-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.cuci-titik {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sage);
+}
+
+.cuci-aksi {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--sel);
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: not-allowed;
+}
+
+.cuci-catatan {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.cuci-tabel-bungkus .cuci-catatan {
+  padding: 12px 14px;
+}
+
+/* ---------- Kaki tabel ---------- */
+
+.cuci-tabel-kaki {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cuci-muat {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-kecil);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cuci-muat:hover {
+  background: var(--sel);
+}
+
+/* ---------- Memuat ---------- */
+
+.cuci-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.cuci-skeleton span {
+  display: block;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--sel);
+}
+
+/* ---------- Kosong dan galat ---------- */
+
+.cuci-kosong,
+.cuci-galat {
+  padding: 22px 18px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.cuci-kosong h3 {
+  font-size: 24px;
+  margin-bottom: 6px;
+}
+
+.cuci-kosong p,
+.cuci-galat p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.cuci-galat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.cuci-ulangi {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-kecil);
+  background: var(--btn);
+  color: var(--bt);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}

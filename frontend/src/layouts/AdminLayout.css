@@ -1,0 +1,531 @@
+/* Gaya shell staf pesanan dan widget bersama halaman 07-10.
+   Kelas diberi awalan adm- supaya tidak bertabrakan dengan modul lain
+   saat semua branch di-merge. Warna memakai token dari styles/tokens.css. */
+
+/* ============ Shell ============ */
+.adm-shell {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  min-height: 100svh;
+}
+
+.adm-sidebar {
+  background: var(--brand);
+  color: var(--on-brand);
+  padding: 24px 16px;
+}
+
+.adm-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 28px;
+  padding: 0 8px;
+}
+
+.adm-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--ilustrasi, #d6e5d9);
+  border-radius: 8px;
+  font-family: var(--head);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+.adm-brand-name {
+  font-family: var(--head);
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.14em;
+}
+
+.adm-menu-grup {
+  margin-bottom: 18px;
+}
+
+.adm-menu-judul {
+  margin: 0 0 6px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sage);
+}
+
+.adm-menu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.adm-menu-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--ilustrasi, #d6e5d9);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.adm-menu-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.adm-menu-link.aktif {
+  background: var(--btn);
+  color: var(--bt);
+  font-weight: 600;
+}
+
+.adm-menu-segera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 10px;
+  color: var(--sage);
+  font-size: 14px;
+}
+
+.adm-segera {
+  font-size: 11px;
+  color: var(--sage);
+  border: 1px solid rgba(214, 229, 217, 0.28);
+  border-radius: 4px;
+  padding: 1px 5px;
+  white-space: nowrap;
+}
+
+.adm-menu-keluar {
+  width: 100%;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.adm-menu-keluar:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.adm-main {
+  padding: 28px 28px 64px;
+  min-width: 0;
+}
+
+.adm-main-polos {
+  max-width: 640px;
+  margin: 48px auto;
+  padding: 0 20px;
+}
+
+.adm-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 20px;
+}
+
+.adm-top h1 {
+  font-size: 32px;
+}
+
+.adm-identitas {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.adm-hal-head {
+  margin-bottom: 16px;
+}
+
+.adm-hal-desc {
+  margin: 0;
+  color: var(--muted);
+}
+
+.adm-catatan-kecil {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ============ Tombol ============ */
+.adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--radius-kecil);
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adm-btn-primary {
+  background: var(--btn);
+  color: var(--bt);
+}
+
+.adm-btn-ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.adm-btn-ghost:hover:not(:disabled) {
+  background: var(--sel);
+}
+
+.adm-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.adm-btn-kecil {
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 14px;
+}
+
+/* ============ Chip / tab ============ */
+.adm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.adm-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.adm-chip {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.adm-chip-aktif,
+.adm-chip-aktif:hover {
+  background: var(--btn);
+  border-color: var(--btn);
+  color: var(--bt);
+  font-weight: 600;
+}
+
+/* ============ Tabel ============ */
+.adm-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.adm-tabel {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.adm-tabel th,
+.adm-tabel td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.adm-tabel thead th {
+  background: var(--sel);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.adm-tabel tbody tr:last-child th,
+.adm-tabel tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.adm-tabel tbody tr:hover {
+  background: var(--sel);
+}
+
+.adm-tabel th.num,
+.adm-tabel td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-tabel .adm-sel-alat {
+  font-weight: 600;
+}
+
+.adm-baris-klik {
+  cursor: pointer;
+}
+
+.adm-baris-nonaktif {
+  color: var(--muted);
+}
+
+/* ============ Tag / status ============ */
+.adm-tag-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: 6px;
+}
+
+.adm-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--sel);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.adm-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.adm-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--off);
+  flex: none;
+}
+
+.adm-dot-ok { background: var(--ok); }
+.adm-dot-warn { background: var(--alert); }
+.adm-dot-off { background: var(--off); }
+
+/* ============ Catatan ============ */
+.adm-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.adm-note-ok { background: var(--sel); }
+.adm-note-warn { background: var(--warn); color: var(--wi); border-color: transparent; }
+
+/* ============ State ============ */
+.adm-state {
+  padding: 28px 20px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-kecil);
+  background: var(--surface);
+  text-align: center;
+  color: var(--muted);
+}
+
+.adm-state p {
+  margin: 0 0 12px;
+}
+
+.adm-skeleton {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 12px;
+}
+
+.adm-sk-row {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.adm-sk-row:last-child {
+  border-bottom: 0;
+}
+
+.adm-sk {
+  height: 14px;
+  border-radius: 4px;
+  background: var(--sel);
+  flex: 1;
+}
+
+.adm-sk-sm { max-width: 80px; }
+.adm-sk-lg { max-width: 220px; }
+
+/* ============ Formulir ============ */
+.adm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.adm-field label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.adm-field input,
+.adm-field select,
+.adm-field textarea {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.adm-field input[aria-invalid="true"],
+.adm-field select[aria-invalid="true"] {
+  border-color: var(--err);
+}
+
+.adm-field-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.adm-field-error,
+.adm-form-error {
+  margin: 0;
+  color: var(--err);
+  font-size: 14px;
+}
+
+.adm-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0 12px;
+}
+
+.adm-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+}
+
+/* ============ Dialog ============ */
+.adm-dialog {
+  width: min(520px, calc(100vw - 32px));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.adm-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.adm-dialog-isi {
+  padding: 20px;
+}
+
+.adm-dialog-isi h2 {
+  margin: 0 0 4px;
+  font-size: 26px;
+}
+
+.adm-dialog-sub {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.adm-dialog-aksi {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* ============ Responsif ============ */
+@media (max-width: 860px) {
+  .adm-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .adm-sidebar {
+    padding: 14px 16px;
+  }
+
+  .adm-sidebar nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+
+  .adm-menu-grup {
+    margin-bottom: 0;
+  }
+
+  .adm-menu-judul {
+    display: none;
+  }
+
+  .adm-menu-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .adm-menu-segera {
+    display: none;
+  }
+
+  .adm-main {
+    padding: 20px 16px 48px;
+  }
+
+  .adm-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
