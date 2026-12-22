@@ -133,13 +133,13 @@ cek(
 );
 
 console.log("\n=== 8. kasus nyata dari seed ===");
-// ALT-A1B2C3: Tenda 2 Orang x2 (3 hari) + Kompor + Gas x1 (3 hari)
+// ALT-A2B3C4: Tenda 2 Orang x2 (3 hari) + Kompor + Gas x1 (3 hari)
 const seedTotal = p.hitungTotal([
   { subtotal: p.hitungSubtotal({ harga: 30000, unit: "hari", qty: 2, jumlahHari: 3 }) },
   { subtotal: p.hitungSubtotal({ harga: 12000, unit: "hari", qty: 1, jumlahHari: 3 }) },
 ]);
 // 30000x3x2 = 180000, 12000x3x1 = 36000 -> 216000
-cek("ALT-A1B2C3 dihitung ulang", seedTotal, 216000);
+cek("ALT-A2B3C4 dihitung ulang", seedTotal, 216000);
 console.log(
   "       (seed menyimpan total_amount=84000 untuk pesanan ini; selisihnya\n" +
     "        disengaja - total adalah taksiran, admin menetapkan angka final)"
