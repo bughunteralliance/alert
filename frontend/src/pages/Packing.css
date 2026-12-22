@@ -1,0 +1,459 @@
+/* Gaya halaman 13 Antrean packing.
+
+   Tabel antrean, panel screening dan distribusi, semuanya lewat token.
+   Oranye hanya dipakai badge "perlu cek ulang", satu-satunya hal yang
+   butuh tindakan di layar ini (DESIGN.md 2). */
+
+.pack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pack-kepala {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pack-kepala h2 {
+  font-size: 30px;
+}
+
+.pack-ringkas {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* ---------- Banner ---------- */
+
+.pack-banner {
+  padding: 12px 16px;
+  background: var(--sel);
+  border-left: 4px solid var(--ink);
+  border-radius: 0 var(--radius-kecil) var(--radius-kecil) 0;
+}
+
+.pack-banner p {
+  margin: 0;
+  font-size: 15px;
+}
+
+/* ---------- Filter dan pencarian ---------- */
+
+.pack-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pack-pil {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--btn);
+  color: var(--bt);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pack-cari {
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
+.pack-cari input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-kecil);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+/* ---------- Tabel ---------- */
+
+.pack-tabel-bungkus {
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+.pack-tabel {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.pack-tabel th,
+.pack-tabel td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.pack-tabel thead th {
+  background: var(--sel);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.pack-tabel tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.pack-tabel tbody td:first-child {
+  border-left: 3px solid transparent;
+}
+
+.pack-tabel tbody tr.pack-baris-aktif td:first-child {
+  border-left-color: var(--ink);
+}
+
+.pack-tabel tbody tr.pack-baris-aktif {
+  background: var(--bg);
+}
+
+.pack-kode {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.pack-alat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Tombol nama alat: satu-satunya cara memilih baris, jadi bisa difokus.
+   Tampil seperti teks biasa supaya tabel tidak penuh tombol. */
+.pack-pilih {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.pack-pilih:hover {
+  text-decoration-color: var(--ink);
+}
+
+.pack-perlu {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border: 1px solid var(--alert);
+  border-radius: 999px;
+  color: var(--alert);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pack-titik {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--alert);
+}
+
+.pack-aksi {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pack-selesai,
+.pack-rusak {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pack-selesai {
+  border: 1.5px solid var(--btn);
+  background: var(--btn);
+  color: var(--bt);
+  cursor: pointer;
+}
+
+.pack-selesai:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pack-rusak {
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.pack-rusak:hover {
+  background: var(--sel);
+}
+
+.pack-catatan {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.pack-tabel-bungkus .pack-catatan {
+  padding: 12px 14px;
+}
+
+/* ---------- Kaki tabel ---------- */
+
+.pack-tabel-kaki {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pack-muat {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-kecil);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pack-muat:hover {
+  background: var(--sel);
+}
+
+/* ---------- Panel bawah: screening dan distribusi ---------- */
+
+.pack-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pack-kartu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.pack-kartu h3 {
+  font-size: 22px;
+}
+
+.pack-kartu-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pack-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pack-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.pack-checklist input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--btn);
+  flex: none;
+}
+
+.pack-checklist label {
+  cursor: pointer;
+}
+
+.pack-status {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pack-bantuan {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---------- Distribusi ---------- */
+
+.pack-dist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pack-dist-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.pack-dist-nilai {
+  margin: 0;
+  min-height: 24px;
+  font-weight: 600;
+}
+
+.pack-dist input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.pack-dist input:disabled {
+  cursor: not-allowed;
+}
+
+.pack-redup {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.pack-dist-sisa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.pack-simpan {
+  width: 100%;
+  min-height: 44px;
+  border: 1.5px solid var(--btn);
+  border-radius: var(--radius-kecil);
+  background: var(--btn);
+  color: var(--bt);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pack-simpan:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------- Memuat, kosong, galat ---------- */
+
+.pack-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.pack-skeleton span {
+  display: block;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--sel);
+}
+
+.pack-kosong,
+.pack-galat {
+  padding: 22px 18px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.pack-kosong h3 {
+  font-size: 24px;
+  margin-bottom: 6px;
+}
+
+.pack-kosong p,
+.pack-galat p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.pack-galat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.pack-ulangi {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-kecil);
+  background: var(--btn);
+  color: var(--bt);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ---------- Ponsel ---------- */
+
+@media (max-width: 900px) {
+  .pack-panel {
+    grid-template-columns: 1fr;
+  }
+}

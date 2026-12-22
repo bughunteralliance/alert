@@ -1,0 +1,282 @@
+/* Gaya dialog 13b. Semua warna lewat token; latar redup memakai
+   color-mix dari --ink supaya ikut mode gelap (DESIGN.md 6 dan 11). */
+
+.dpr {
+  width: min(640px, calc(100% - 28px));
+  max-height: min(88vh, 760px);
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Tanpa ini, display:flex di atas membuat dialog tertutup tetap tampil. */
+.dpr:not([open]) {
+  display: none;
+}
+
+.dpr::backdrop {
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.dpr-kepala {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dpr-kepala h2 {
+  font-size: 28px;
+}
+
+.dpr-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.dpr-isi {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px;
+  overflow-y: auto;
+}
+
+/* ---------- Stepper jumlah ---------- */
+
+.dpr-jumlah {
+  display: flex;
+  align-items: center;
+  gap: 10px 12px;
+  flex-wrap: wrap;
+}
+
+.dpr-jumlah-label {
+  font-weight: 600;
+}
+
+.dpr-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-kecil);
+  padding: 3px;
+}
+
+.dpr-step {
+  width: 44px;
+  min-height: 38px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--sel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dpr-step:hover:not(:disabled) {
+  background: var(--line);
+}
+
+.dpr-step:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dpr-angka {
+  min-width: 34px;
+  text-align: center;
+  font-size: 20px;
+}
+
+.dpr-sisa {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---------- Kartu per unit ---------- */
+
+.dpr-daftar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dpr-kartu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-kecil);
+  background: var(--bg);
+}
+
+.dpr-unit-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.dpr-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.dpr-tingkat {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dpr-tingkat-tombol {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dpr-tingkat-tombol[aria-pressed="true"] {
+  background: var(--btn);
+  border-color: var(--btn);
+  color: var(--bt);
+}
+
+.dpr-tambah {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px dashed var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dpr-tambah:hover:not(:disabled) {
+  background: var(--sel);
+}
+
+.dpr-tambah:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- Banner info ---------- */
+
+.dpr-banner {
+  padding: 12px 14px;
+  background: var(--sel);
+  border-left: 4px solid var(--ink);
+  border-radius: 0 var(--radius-kecil) var(--radius-kecil) 0;
+}
+
+.dpr-banner p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* ---------- Kaki dialog ---------- */
+
+.dpr-kaki {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 18px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.dpr-bantuan {
+  margin: 0;
+  flex: 1 1 200px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.dpr-aksi {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dpr-batal,
+.dpr-catat {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-kecil);
+  font: inherit;
+  font-weight: 700;
+}
+
+.dpr-batal {
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.dpr-batal:hover {
+  background: var(--sel);
+}
+
+.dpr-catat {
+  border: 1.5px solid var(--btn);
+  background: var(--btn);
+  color: var(--bt);
+  cursor: pointer;
+}
+
+.dpr-catat:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .dpr-kaki {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dpr-aksi {
+    flex-direction: column-reverse;
+  }
+
+  .dpr-batal,
+  .dpr-catat {
+    width: 100%;
+  }
+}

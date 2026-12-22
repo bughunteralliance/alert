@@ -8,6 +8,7 @@ import { Navigate, Routes, Route } from "react-router-dom";
 import Katalog from "./pages/Katalog";
 import Login from "./pages/Login";
 import Cuci from "./pages/Cuci";
+import Packing from "./pages/Packing";
 import Laporan from "./pages/Laporan";
 import StafSegeraHadir from "./pages/StafSegeraHadir";
 import InboxPesanan from "./pages/InboxPesanan";
@@ -36,7 +37,7 @@ export default function App() {
       <Route path="/admin/master" element={<DataMaster />} />
       <Route path="/admin/rusak" element={<BarangRusak />} />
       <Route path="/cuci" element={<Cuci />} />
-      <Route path="/packing" element={<StafSegeraHadir />} />
+      <Route path="/packing" element={<Packing />} />
       <Route path="/laporan" element={<Laporan />} />
     </Routes>
   );

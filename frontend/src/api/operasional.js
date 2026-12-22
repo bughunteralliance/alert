@@ -32,6 +32,13 @@ export function antreanCuci() {
   return ambil("/operasional/cuci");
 }
 
+// Pesanan yang menunggu dipacking, satu entri per pesanan:
+// { id, code, customerName, rentalStart, rentalEnd, status,
+//   items: [{ itemId, itemName, unit, qty }] }
+export function antreanPacking() {
+  return ambil("/operasional/packing");
+}
+
 // Ringkasan laporan: { pesanan: { total, perStatus }, pembayaran, barangRusak }
 export function laporan() {
   return ambil("/operasional/laporan");
