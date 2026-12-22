@@ -1,9 +1,8 @@
 /* Pengatur rute.
 
-   Halaman yang sudah ada: 01 Katalog dan 06 Login staf. Rute tujuan per
-   peran setelah login (/admin/pesanan, /admin/stok, /cuci, /packing,
-   /laporan) sementara memakai halaman placeholder yang tetap memeriksa
-   sesi, sampai halaman aslinya dibuat sesuai urutan modul. */
+   Halaman yang sudah ada: 01 Katalog, 06 Login staf, dan 07-10 modul pesanan.
+   Rute tujuan per peran yang belum punya halaman memakai placeholder yang
+   tetap memeriksa sesi, sampai halaman aslinya dibuat sesuai urutan modul. */
 
 import { Routes, Route } from "react-router-dom";
 import Katalog from "./pages/Katalog";
@@ -11,6 +10,10 @@ import Login from "./pages/Login";
 import Cuci from "./pages/Cuci";
 import Laporan from "./pages/Laporan";
 import StafSegeraHadir from "./pages/StafSegeraHadir";
+import InboxPesanan from "./pages/InboxPesanan";
+import DetailPesanan from "./pages/DetailPesanan";
+import SerahTerima from "./pages/SerahTerima";
+import Pengembalian from "./pages/Pengembalian";
 
 export default function App() {
   return (
@@ -19,7 +22,10 @@ export default function App() {
       <Route path="/login" element={<Login />} />
 
       {/* Tujuan setelah login per peran (DESIGN.md bagian 5.3) */}
-      <Route path="/admin/pesanan" element={<StafSegeraHadir />} />
+      <Route path="/admin/pesanan" element={<InboxPesanan />} />
+      <Route path="/admin/pesanan/:kode" element={<DetailPesanan />} />
+      <Route path="/admin/keluar" element={<SerahTerima />} />
+      <Route path="/admin/kembali" element={<Pengembalian />} />
       <Route path="/admin/stok" element={<StafSegeraHadir />} />
       <Route path="/cuci" element={<Cuci />} />
       <Route path="/packing" element={<StafSegeraHadir />} />
