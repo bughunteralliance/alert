@@ -4,8 +4,7 @@ const authService = require("./autentikasi.service");
 // Tujuan setelah login per peran, sesuai DESIGN.md bagian 5.3.
 const TUJUAN_PERAN = {
   admin: "/admin/pesanan",
-  tim_cuci: "/cuci",
-  tim_packing: "/packing",
+  staff: "/dashboard",
   pemilik: "/laporan",
   kepala_gudang: "/admin/stok",
 };

@@ -3,8 +3,7 @@
 --
 -- BUKAN akun produksi. Semua akun di bawah memakai password: admin123
 --   admin    -> admin
---   cuci     -> tim_cuci
---   packing  -> tim_packing
+--   staff    -> staff
 --   pemilik  -> pemilik
 --   gudang   -> kepala_gudang
 -- Hash bcrypt dibuat dengan bcryptjs (cost 10), sesuai dependensi backend.
@@ -29,9 +28,7 @@ SELECT r.role_id, a.username, a.full_name, a.password_hash, 1
 FROM (
             SELECT 'admin'   AS username, 'Admin Percobaan'         AS full_name, 'admin'         AS role_name,
                    '$2b$10$8.WBeRZjY.yBlcPD5AE/HObYYGDH3lohZFcLXH6COhUzJHRF7USkG' AS password_hash
-  UNION ALL SELECT 'cuci',    'Tim Cuci Percobaan',     'tim_cuci',
-                   '$2b$10$8.WBeRZjY.yBlcPD5AE/HObYYGDH3lohZFcLXH6COhUzJHRF7USkG'
-  UNION ALL SELECT 'packing', 'Tim Packing Percobaan',  'tim_packing',
+  UNION ALL SELECT 'staff',   'Staff Percobaan',       'staff',
                    '$2b$10$8.WBeRZjY.yBlcPD5AE/HObYYGDH3lohZFcLXH6COhUzJHRF7USkG'
   UNION ALL SELECT 'pemilik', 'Pemilik Percobaan',      'pemilik',
                    '$2b$10$8.WBeRZjY.yBlcPD5AE/HObYYGDH3lohZFcLXH6COhUzJHRF7USkG'

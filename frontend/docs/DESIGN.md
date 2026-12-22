@@ -1,6 +1,6 @@
 # DESIGN.md · ALERT (Sistem Sewa Alat Outdoor)
 
-Berlaku untuk **seluruh sistem**: 5 halaman publik, login staf, dan halaman kerja admin, tim cuci, tim packing, kepala gudang, dan pemilik (16 halaman + dialog 13b di wireframe).
+Berlaku untuk **seluruh sistem**: 5 halaman publik, login staf, dan halaman kerja admin, staff, kepala gudang, dan pemilik (16 halaman + dialog 13b di wireframe).
 
 Status tiap bagian:
 - **Dibangun dan diuji:** halaman 01 (katalog). Semua token, komponen katalog, dan perilaku di dokumen ini berasal dari sana.
@@ -88,14 +88,13 @@ Di halaman stok (11) dan detail alat (02) titik diperluas ke enam status dengan 
 - Menu hanya menampilkan item sesuai peran. Penolakan tetap di server; menyembunyikan menu bukan pengamanan.
 - Bagian atas: nama halaman, nama peran, nama staf.
 - Tidak ada kartu statistik di atas tabel (wireframe 07).
-- Halaman tim cuci dan packing tanpa sidebar admin, satu kolom, dioptimalkan untuk ponsel (wireframe 12).
+- Halaman staff (antrean cuci dan packing) tanpa sidebar admin, satu kolom, dioptimalkan untuk ponsel (wireframe 12).
 
 ### 5.3 Pengalihan setelah login
 | Peran | Tujuan |
 |---|---|
 | admin | `/admin/pesanan` |
-| tim_cuci | `/cuci` |
-| tim_packing | `/packing` |
+| staff | `/dashboard` |
 | pemilik | `/laporan` |
 | kepala_gudang | `/admin/stok` |
 

@@ -13,7 +13,7 @@ import { antreanCuci } from "../api/operasional";
 import StafLayout from "../layouts/StafLayout";
 import "./Cuci.css";
 
-const PERAN = ["tim_cuci", "admin"];
+const PERAN = ["staff", "admin"];
 const BATAS_AWAL = 20;
 
 const jumlahUnit = (daftar) => daftar.reduce((n, b) => n + Number(b.qty || 0), 0);
