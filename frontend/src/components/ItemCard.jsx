@@ -22,11 +22,20 @@ export default function ItemCard({ alat, dipilih, onToggle }) {
   return (
     <article className="kartu" data-dipilih={dipilih ? "true" : "false"}>
       <div className="kartu-foto">
-        <ItemIllustration
-          kategori={alat.category}
-          isPackage={alat.isPackage}
-          nama={alat.name}
-        />
+        {alat.imageUrl ? (
+          <img
+            className="kartu-gambar"
+            src={alat.imageUrl}
+            alt={alat.name}
+            loading="lazy"
+          />
+        ) : (
+          <ItemIllustration
+            kategori={alat.category}
+            isPackage={alat.isPackage}
+            nama={alat.name}
+          />
+        )}
         {/* Teks, bukan hanya warna, supaya status terpilih tetap terbaca tanpa
             membedakan warna (DESIGN.md bagian 11). */}
         <span className="kartu-centang" aria-hidden="true">

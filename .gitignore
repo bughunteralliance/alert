@@ -33,6 +33,9 @@ logs/
 docker-compose.override.yml
 *.sql.gz
 
+# Upload gambar alat (disimpan di volume Docker, bukan di repo)
+backend/uploads/
+
 # Database dumps & temporary files
 *.sql.backup
 dump.sql

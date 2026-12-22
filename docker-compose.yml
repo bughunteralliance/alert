@@ -27,6 +27,8 @@ services:
       DB_NAME: ${DB_NAME}
       SESSION_SECRET: ${SESSION_SECRET}
       NODE_ENV: ${NODE_ENV}
+    volumes:
+      - backend_uploads:/app/uploads   # gambar alat bertahan saat rebuild
     depends_on:
       db:
         condition: service_healthy
@@ -48,6 +50,7 @@ services:
 
 volumes:
   mysql_data:
+  backend_uploads:
 
 networks:
   app-net:

@@ -1,7 +1,7 @@
 -- ==========================================
 -- ALERT · Seed data
 --
--- Sengaja dikosongkan. Harga sewa dan spesifikasi alat belum
+-- Sengaja dikosongkan. Harga sewa dan deskripsi alat belum
 -- diberikan klien (lihat DESIGN.md bagian 10). Angka contoh yang
 -- ditulis di sini akan terbaca sebagai data asli di katalog.
 -- Satu-satunya harga yang benar-benar disebut klien:

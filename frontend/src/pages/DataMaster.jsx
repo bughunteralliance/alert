@@ -24,6 +24,35 @@ function FormError({ id, pesan }) {
   );
 }
 
+const MAX_GAMBAR_TAMBAHAN = 4;
+
+// File gambar dikecilkan dulu di browser supaya payload dan penyimpanan
+// tidak membengkak. Hasilnya data URL JPEG yang dikirim ke backend.
+function fileKeDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith("image/")) {
+      reject(new Error("File harus berupa gambar."));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Gagal membaca file."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Gambar tidak valid."));
+      img.onload = () => {
+        const skala = Math.min(1, 1000 / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * skala));
+        canvas.height = Math.max(1, Math.round(img.height * skala));
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.8));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function DataMaster() {
   const [tab, setTab] = useState("alat");
   const [items, setItems] = useState([]);
@@ -91,16 +120,20 @@ export default function DataMaster() {
           ? {
               nama: row.nama || "",
               kategori: row.kategori || "",
-              spesifikasi: row.spesifikasi || "",
+              deskripsi: row.deskripsi || "",
               tarif_per_hari: String(row.tarif_per_hari ?? ""),
+              gambar: row.gambar || "",
+              gambar_tambahan: row.gambar_tambahan || [],
               is_paket: Boolean(Number(row.is_paket)),
               is_habis_pakai: Boolean(Number(row.is_habis_pakai)),
             }
           : {
               nama: "",
               kategori: "",
-              spesifikasi: "",
+              deskripsi: "",
               tarif_per_hari: "",
+              gambar: "",
+              gambar_tambahan: [],
               is_paket: false,
               is_habis_pakai: false,
             }
@@ -122,6 +155,43 @@ export default function DataMaster() {
     dialogRef.current?.close();
   }
 
+  async function pilihGambarUtama(e) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const dataUrl = await fileKeDataUrl(file);
+      setForm((f) => ({ ...f, gambar: dataUrl }));
+      setFieldErrors((fe) => ({ ...fe, gambar: undefined }));
+    } catch (err) {
+      setFieldErrors((fe) => ({ ...fe, gambar: err.message }));
+    }
+  }
+
+  async function tambahGambarTambahan(e) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const dataUrl = await fileKeDataUrl(file);
+      setForm((f) => {
+        const sekarang = f.gambar_tambahan ?? [];
+        if (sekarang.length >= MAX_GAMBAR_TAMBAHAN) return f;
+        return { ...f, gambar_tambahan: [...sekarang, dataUrl] };
+      });
+      setFieldErrors((fe) => ({ ...fe, gambar_tambahan: undefined }));
+    } catch (err) {
+      setFieldErrors((fe) => ({ ...fe, gambar_tambahan: err.message }));
+    }
+  }
+
+  function hapusGambarTambahan(index) {
+    setForm((f) => ({
+      ...f,
+      gambar_tambahan: (f.gambar_tambahan ?? []).filter((_, i) => i !== index),
+    }));
+  }
+
   async function simpan(e) {
     e.preventDefault();
     setFieldErrors({});
@@ -135,6 +205,9 @@ export default function DataMaster() {
     }
 
     if (mode.jenis === "alat") {
+      if (!form.gambar) {
+        errors.gambar = "Gambar utama wajib diisi (1 gambar).";
+      }
       if (form.tarif_per_hari === "" || form.tarif_per_hari === null) {
         errors.tarif_per_hari = "Tarif sewa wajib diisi.";
       } else {
@@ -157,7 +230,9 @@ export default function DataMaster() {
         const payload = {
           nama,
           kategori: form.kategori.trim(),
-          spesifikasi: form.spesifikasi.trim(),
+          deskripsi: form.deskripsi.trim(),
+          gambar: form.gambar,
+          gambar_tambahan: form.gambar_tambahan ?? [],
           tarif_per_hari: Number(form.tarif_per_hari),
           is_paket: form.is_paket ? 1 : 0,
           is_habis_pakai: form.is_habis_pakai ? 1 : 0,
@@ -340,7 +415,7 @@ export default function DataMaster() {
                 <tr>
                   <th scope="col">Nama alat</th>
                   <th scope="col">Kategori</th>
-                  <th scope="col">Spesifikasi</th>
+                  <th scope="col">Deskripsi</th>
                   <th scope="col" className="num">Tarif per hari</th>
                   <th scope="col">Status</th>
                   <th scope="col">Aksi</th>
@@ -350,7 +425,12 @@ export default function DataMaster() {
                 {items.map((row) => (
                   <tr key={row.id} className={Number(row.is_active) ? "" : "baris-nonaktif"}>
                     <th scope="row" className="sel-alat">
-                      <span>{row.nama}</span>
+                      <span className="alat-nama">
+                        {row.gambar ? (
+                          <img className="alat-mini" src={row.gambar} alt="" />
+                        ) : null}
+                        <span>{row.nama}</span>
+                      </span>
                       <span className="tag-row">
                         {Number(row.is_paket) ? <span className="tag">Paket</span> : null}
                         {Number(row.is_habis_pakai) ? (
@@ -359,7 +439,7 @@ export default function DataMaster() {
                       </span>
                     </th>
                     <td>{row.kategori || "-"}</td>
-                    <td className="sel-spek">{row.spesifikasi || "[spesifikasi dari klien]"}</td>
+                    <td className="sel-spek">{row.deskripsi || "[deskripsi dari klien]"}</td>
                     <td className="num">{formatRupiah(row.tarif_per_hari)}</td>
                     <td>
                       <StatusAktif aktif={Number(row.is_active) === 1} />
@@ -525,14 +605,80 @@ export default function DataMaster() {
                 </div>
 
                 <div className="field">
-                  <label htmlFor="f-spek">Spesifikasi</label>
+                  <label htmlFor="f-gambar">Gambar utama (wajib 1)</label>
+                  {form.gambar ? (
+                    <div className="gambar-utama">
+                      <img src={form.gambar} alt="Pratinjau gambar utama" />
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-kecil btn-hapus"
+                        onClick={() => setForm((f) => ({ ...f, gambar: "" }))}
+                      >
+                        Hapus gambar
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="field-hint">Belum ada gambar utama.</p>
+                  )}
                   <input
-                    id="f-spek"
-                    value={form.spesifikasi ?? ""}
+                    id="f-gambar"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={pilihGambarUtama}
+                  />
+                  <FormError id="err-gambar" pesan={fieldErrors.gambar} />
+                </div>
+
+                <div className="field">
+                  <label htmlFor="f-gambar-tambahan">
+                    Gambar tambahan (maks. {MAX_GAMBAR_TAMBAHAN})
+                  </label>
+                  {(form.gambar_tambahan ?? []).length > 0 ? (
+                    <div className="gambar-grid">
+                      {(form.gambar_tambahan ?? []).map((g, i) => (
+                        <div className="gambar-slot" key={`${i}-${g.slice(-24)}`}>
+                          <img src={g} alt={`Gambar tambahan ${i + 1}`} />
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-kecil btn-hapus"
+                            onClick={() => hapusGambarTambahan(i)}
+                          >
+                            Hapus
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                  {(form.gambar_tambahan ?? []).length <
+                  MAX_GAMBAR_TAMBAHAN ? (
+                    <input
+                      id="f-gambar-tambahan"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={tambahGambarTambahan}
+                    />
+                  ) : (
+                    <p className="field-hint">
+                      Batas {MAX_GAMBAR_TAMBAHAN} gambar tambahan tercapai.
+                    </p>
+                  )}
+                  <FormError
+                    id="err-gambar-tambahan"
+                    pesan={fieldErrors.gambar_tambahan}
+                  />
+                </div>
+
+                <div className="field">
+                  <label htmlFor="f-deskripsi">Deskripsi</label>
+                  <textarea
+                    id="f-deskripsi"
+                    rows={3}
+                    maxLength={500}
+                    value={form.deskripsi ?? ""}
                     onChange={(e) =>
-                      setForm((f) => ({ ...f, spesifikasi: e.target.value }))
+                      setForm((f) => ({ ...f, deskripsi: e.target.value }))
                     }
-                    placeholder="[spesifikasi dari klien]"
+                    placeholder="[deskripsi dari klien]"
                   />
                 </div>
 
