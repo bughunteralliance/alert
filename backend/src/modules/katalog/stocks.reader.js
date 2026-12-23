@@ -112,7 +112,11 @@ exports.totalReadyBanyak = async (itemIds) => {
   return new Map(rows.map((r) => [r.item_id, Number(r.ready)]));
 };
 
-// Stok satu alat di SEMUA toko, untuk tabel "Ketersediaan per toko" halaman 02.
+// Stok satu alat di SEMUA toko: ready + cuci + packing per toko.
+//
+// Tidak dipanggil endpoint publik lagi. Halaman detail publik sengaja hanya
+// menampilkan total ready semua toko; rincian per toko milik staf, dan fungsi
+// ini disiapkan untuk halaman staf yang memakainya nanti.
 //
 // Query dimulai dari `locations`, bukan dari `stocks`, dan memakai LEFT JOIN.
 // Alasannya: toko yang stoknya kosong HARUS tetap muncul sebagai baris bernilai

@@ -43,28 +43,19 @@ exports.getItem = async (req, res, next) => {
       return next(err);
     }
 
-    // Stok per toko ditempel di sini, bukan di dalam items.service.js.
-    // Berkas itu milik modul Persediaan dan bentuk return-nya sudah
-    // disepakati tidak boleh berubah, supaya modul pemakai tidak ikut
-    // diubah saat isinya berganti. Menambah kunci di controller membuat
-    // kontrak itu tetap utuh.
-    //
-    // Kalau pembacaan stok gagal, halaman tetap bisa menampilkan alatnya.
-    // Stok yang tidak terbaca bukan alasan menyembunyikan seluruh halaman,
-    // dan `stocks: null` membuat frontend membedakan "belum tahu" dari
-    // "nol ready".
-    let stocks = null;
+    // Halaman detail publik hanya menampilkan satu angka: total ready semua
+    // toko. Rincian per toko (ready/cuci/packing) milik staf, jadi tidak ikut
+    // dikirim ke endpoint publik. Kalau pembacaan gagal, totalReady: null —
+    // halaman membedakan "belum tahu" dari "nol ready".
+    let totalReady = null;
     try {
-      stocks = await stocksReader.stokPerLokasi(item.id);
+      const peta = await stocksReader.totalReadyBanyak([item.id]);
+      totalReady = peta.get(item.id) ?? 0;
     } catch {
-      stocks = null;
+      totalReady = null;
     }
 
-    const totalReady = stocks
-      ? stocks.reduce((jumlah, s) => jumlah + s.qtyReady, 0)
-      : null;
-
-    res.json({ data: { ...item, stocks, totalReady } });
+    res.json({ data: { ...item, totalReady } });
   } catch (err) {
     next(err);
   }
