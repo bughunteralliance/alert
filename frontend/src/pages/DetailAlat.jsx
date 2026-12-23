@@ -16,10 +16,6 @@ import { toggleAlat, usePilihan } from "../components/pilihanAlat";
 import PublicLayout from "../layouts/PublicLayout";
 import "./DetailAlat.css";
 
-// Data ini belum ada di wawancara, jadi ditulis apa adanya sebagai penanda,
-// bukan dikarang. Sama seperti wireframe: [ISI DARI KLIEN].
-const BELUM_ADA = "[isi dari klien]";
-
 function rupiah(nilai) {
   return new Intl.NumberFormat("id-ID", {
     minimumFractionDigits: 0,
@@ -57,11 +53,10 @@ export default function DetailAlat() {
   const satuan = alat?.unit === "buah" ? "/buah" : "/hari";
   const habis = alat?.totalReady === 0;
 
-  // "Dipakai untuk" diturunkan dari penanda yang memang ada di skema, bukan
-  // ditulis tangan per alat: barang habis pakai tidak kembali ke gudang.
-  const dipakaiUntuk = alat?.isConsumable
-    ? "Habis pakai, tidak dikembalikan"
-    : "Sewa harian, tidak dijual";
+  // Deskripsi diambil dari kolom spec_short di DB. Kalau masih kosong, jangan
+  // dikarang: tulis terus terang bahwa keterangannya belum ada.
+  const deskripsi =
+    alat?.spec && alat.spec.trim() ? alat.spec : "Keterangan alat belum diisi.";
 
   return (
     <PublicLayout>
@@ -161,22 +156,14 @@ export default function DetailAlat() {
 
                   <hr className="detail-garis" />
 
-                  <dl className="detail-spek">
-                    <dt>Kapasitas</dt>
-                    <dd>{BELUM_ADA}</dd>
-                    <dt>Berat</dt>
-                    <dd>{BELUM_ADA}</dd>
-                    <dt>Termasuk</dt>
-                    <dd>{BELUM_ADA}</dd>
-                    <dt>Dipakai untuk</dt>
-                    <dd>{dipakaiUntuk}</dd>
-                  </dl>
-
-                  <p className="detail-petunjuk">
-                    Galeri foto belum ada dari klien. Foto utama masih ilustrasi
-                    penanda jenis alat, bukan foto barang sebenarnya; tiga slot
-                    di bawahnya disiapkan untuk foto tambahan dan boleh kosong.
-                  </p>
+                  {/* Deskripsi menggantikan daftar spesifikasi. Kolom kapasitas,
+                      berat, dan "termasuk" tidak pernah ada datanya — isinya
+                      penanda [isi dari klien] di semua alat — jadi lebih jujur
+                      menampilkan satu blok deskripsi yang bisa diisi bebas. */}
+                  <section className="detail-deskripsi" aria-labelledby="judul-deskripsi">
+                    <h2 id="judul-deskripsi">Deskripsi</h2>
+                    <p>{deskripsi}</p>
+                  </section>
                 </div>
               </div>
 

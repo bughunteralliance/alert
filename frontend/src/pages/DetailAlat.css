@@ -186,26 +186,23 @@
   margin: 0 0 14px;
 }
 
-/* Daftar spesifikasi dua kolom: label di kiri, nilai di kanan. dt/dd dipakai
-   supaya hubungan label-nilai terbaca pembaca layar, bukan sekadar tabel
-   visual dari div. */
-.detail-spek {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 8px 20px;
-  margin: 0 0 14px;
-  /* Nilai spesifikasi pendek-pendek; tanpa batas ini kolomnya ikut melebar
-     sampai 700px dan label-nilai terlihat berjauhan. */
-  max-width: 46ch;
-  font-size: 16px;
-}
-
-.detail-spek dt {
+/* Deskripsi alat menggantikan daftar spesifikasi. Dibatasi 46-68ch supaya di
+   layar lebar barisnya tidak jadi sepanjang 700px. */
+.detail-deskripsi h2 {
+  margin: 0 0 8px;
+  font-family: var(--head);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
-.detail-spek dd {
+.detail-deskripsi p {
   margin: 0;
+  max-width: 68ch;
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 .detail-petunjuk {
