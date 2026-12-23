@@ -4,9 +4,8 @@
    tabel spesifikasi, di bawahnya panel "Ketersediaan per toko". Kanan berisi
    panel "Masukkan ke pesanan" dan banner putus-putus.
 
-   Kelas bersama (wadah, sr-only, tag, pesan-state, tombol-teks, garis-mati)
-   tidak diduplikasi di sini: .wadah/.sr-only ada di base.css, .tag di
-   Katalog.css, dan kelas keadaan sudah dipindah ke base.css supaya halaman ini
+   Kelas bersama (wadah, sr-only, lencana, pesan-state, tombol-teks, garis-mati)
+   tidak diduplikasi di sini: semuanya ada di styles/base.css, jadi halaman ini
    tetap bergaya walau dibuka langsung dari tautan tanpa lewat katalog.
 
    Semua target sentuh minimal 44px, sesuai DESIGN.md bagian 11.

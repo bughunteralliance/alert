@@ -149,9 +149,9 @@ export default function DetailAlat() {
 
                   <div className="alat-label">
                     {alat.isConsumable ? (
-                      <span className="tag">Habis pakai</span>
+                      <span className="lencana">Habis pakai</span>
                     ) : null}
-                    {alat.isPackage ? <span className="tag">Paket</span> : null}
+                    {alat.isPackage ? <span className="lencana">Paket</span> : null}
                   </div>
 
                   <hr className="detail-garis" />

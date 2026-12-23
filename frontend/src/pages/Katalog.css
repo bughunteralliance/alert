@@ -374,13 +374,9 @@
   border-color: var(--ink);
 }
 
-.tag {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--sel);
-  color: var(--ink);
-  font-weight: 500;
-}
+/* Chip label kartu (Habis pakai, Paket, Tersedia N, Habis) ada di
+   styles/base.css sebagai .lencana: halaman detail alat memakai chip yang
+   sama, dan .tag sudah dipakai Persediaan.css. */
 
 .kartu-pilih {
   flex: 1;

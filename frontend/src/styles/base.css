@@ -116,6 +116,39 @@ h3 {
   background: var(--sel);
 }
 
+/* Chip label di kartu katalog dan halaman detail alat. Sengaja BUKAN kelas
+   `.tag`: nama itu sudah dipakai Persediaan.css (DataMaster, StokPerToko) dan
+   sejak semua CSS halaman termuat bersamaan, `.tag` milik Persediaan menang
+   atas gaya katalog. `lencana` tidak bertabrakan dengan halaman lain. */
+.lencana {
+  display: inline-block;
+  padding: 2px 9px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: var(--sel);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Badge stok di kartu: angka total ready semua toko. */
+.lencana-tersedia {
+  background: var(--surface);
+  border-color: var(--line);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* "Habis" harus terbaca lebih keras daripada "Tersedia N" pada pandangan
+   sekilas: latar peringatan plus garis tepi, bukan cuma beda warna. */
+.lencana-habis {
+  background: var(--warn);
+  border-color: var(--wi);
+  color: var(--wi);
+  font-weight: 700;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
