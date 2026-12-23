@@ -1,5 +1,6 @@
 const itemsService = require("../persediaan/items.service");
 const stocksReader = require("./stocks.reader");
+const galleryReader = require("./gallery.reader");
 
 // GET /api/catalog/items
 exports.listItems = async (req, res, next) => {
@@ -55,7 +56,17 @@ exports.getItem = async (req, res, next) => {
       totalReady = null;
     }
 
-    res.json({ data: { ...item, totalReady } });
+    // Galeri foto tambahan (foto ke-2 sampai ke-5). Gagal baca galeri hanya
+    // membuat slot foto kosong lagi, bukan menyembunyikan alatnya; `images: null`
+    // dibedakan dari array kosong supaya frontend tidak menyalahkan klien.
+    let images = [];
+    try {
+      images = await galleryReader.gambarTambahan(item.id);
+    } catch {
+      images = null;
+    }
+
+    res.json({ data: { ...item, totalReady, images } });
   } catch (err) {
     next(err);
   }
