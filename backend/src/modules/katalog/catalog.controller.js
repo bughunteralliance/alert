@@ -7,7 +7,24 @@ exports.listItems = async (req, res, next) => {
     const items = await itemsService.findAvailable({
       category: req.query.category,
     });
-    res.json({ data: items });
+
+    // Badge stok di kartu katalog butuh total ready, tapi hanya angka totalnya.
+    // Kalau pembacaan stok gagal, daftar tetap dikirim dengan totalReady: null:
+    // kartu yang tidak tahu stoknya lebih jujur daripada kartu berlabel "0".
+    let totalReady = new Map();
+    let stokTerbaca = true;
+    try {
+      totalReady = await stocksReader.totalReadyBanyak(items.map((i) => i.id));
+    } catch {
+      stokTerbaca = false;
+    }
+
+    const data = items.map((item) => ({
+      ...item,
+      totalReady: stokTerbaca ? totalReady.get(item.id) ?? 0 : null,
+    }));
+
+    res.json({ data });
   } catch (err) {
     next(err);
   }

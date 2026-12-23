@@ -86,6 +86,32 @@ exports.qtyReadyBanyak = async (itemIds, locationId) => {
   return new Map(rows.map((r) => [r.item_id, Number(r.ready)]));
 };
 
+// Total ready semua alat di semua toko aktif, untuk badge stok di kartu
+// katalog (halaman 01).
+//
+// Digabung satu query untuk seluruh daftar supaya katalog tidak memanggil
+// stokPerLokasi per kartu (13 alat = 13 query tiap kali daftar dibuka).
+// Toko tutup tidak dihitung, sama seperti stokPerLokasi: badge di kartu harus
+// menjawab angka yang sama dengan yang dilihat orang di halaman detail.
+//
+// Mengembalikan Map<itemId, qty>. Alat tanpa baris ready tidak ada di Map.
+exports.totalReadyBanyak = async (itemIds) => {
+  if (!Array.isArray(itemIds) || itemIds.length === 0) {
+    return new Map();
+  }
+
+  const [rows] = await pool.query(
+    `SELECT s.item_id, COALESCE(SUM(s.qty), 0) AS ready
+     FROM stocks s
+     JOIN locations l ON l.location_id = s.location_id AND l.is_active = 1
+     WHERE s.item_id IN (?) AND s.status = 'ready'
+     GROUP BY s.item_id`,
+    [itemIds]
+  );
+
+  return new Map(rows.map((r) => [r.item_id, Number(r.ready)]));
+};
+
 // Stok satu alat di SEMUA toko, untuk tabel "Ketersediaan per toko" halaman 02.
 //
 // Query dimulai dari `locations`, bukan dari `stocks`, dan memakai LEFT JOIN.
