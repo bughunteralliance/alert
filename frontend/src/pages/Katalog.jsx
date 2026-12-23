@@ -122,8 +122,8 @@ export default function Katalog() {
             disembunyikan di footer, karena klien mengeluh pelanggan
             menganggap angka online sebagai jaminan. */}
         <p className="catatan">
-          Angka di kartu adalah total ready semua toko; rincian per toko ada di
-          halaman detail tiap alat. Harga bertanda kurung siku masih contoh,
+          Angka stok yang tampil adalah total ready semua toko. Rincian per toko
+          hanya dilihat staf ALERT. Harga bertanda kurung siku masih contoh,
           menunggu data dari klien. Konfirmasi ketersediaan dilakukan admin
           setelah pesanan dikirim.
         </p>

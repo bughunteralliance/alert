@@ -1,9 +1,13 @@
 /* Halaman 02 Detail alat.
    Susunan mengikuti wireframe 02-detail-item.html: remah roti, dua kolom
-   (kiri foto + judul + spesifikasi + tabel ketersediaan, kanan panel
-   "Masukkan ke pesanan" dan banner), dan halaman ini murni baca — tidak ada
-   input jumlah, tanggal, atau toko di sini. Semua itu diisi sekali di halaman
-   03 supaya penyewa tiga alat tidak mengulang isian tiga kali.
+   (kiri galeri foto + judul + deskripsi, kanan panel "Masukkan ke pesanan" dan
+   banner), dan halaman ini murni baca — tidak ada input jumlah, tanggal, atau
+   toko di sini. Semua itu diisi sekali di halaman 03 supaya penyewa tiga alat
+   tidak mengulang isian tiga kali.
+
+   Ketersediaan di sini cuma satu angka total ready semua toko, sama seperti
+   badge di kartu katalog. Rincian per toko (ready/cuci/packing) milik staf dan
+   sengaja tidak ditampilkan di halaman publik.
 
    Tiga keadaan yang ditangani: tidak ditemukan, habis di semua toko, dan stok
    belum terbaca. Ketiganya jawaban berbeda dan tidak boleh tampil sama. */
@@ -148,6 +152,21 @@ export default function DetailAlat() {
                   <p className="detail-harga-contoh">harga masih contoh</p>
 
                   <div className="alat-label">
+                    {/* Ketersediaan cukup satu angka total seperti kartu
+                        katalog. Rincian per toko (ready/cuci/packing) milik
+                        staf, bukan halaman publik. */}
+                    {typeof alat.totalReady === "number" ? (
+                      alat.totalReady > 0 ? (
+                        <span className="lencana lencana-tersedia">
+                          Tersedia {alat.totalReady}
+                        </span>
+                      ) : (
+                        <span className="lencana lencana-habis">Habis</span>
+                      )
+                    ) : (
+                      <span className="lencana">Stok belum terbaca</span>
+                    )}
+
                     {alat.isConsumable ? (
                       <span className="lencana">Habis pakai</span>
                     ) : null}
@@ -164,6 +183,11 @@ export default function DetailAlat() {
                     <h2 id="judul-deskripsi">Deskripsi</h2>
                     <p>{deskripsi}</p>
                   </section>
+
+                  <p className="detail-catatan">
+                    Angka stok berubah setiap hari dan bukan jaminan. Admin
+                    mengonfirmasi ketersediaan setelah pesanan dikirim.
+                  </p>
                 </div>
               </div>
 
@@ -225,96 +249,6 @@ export default function DetailAlat() {
                 </p>
               </aside>
 
-              <section
-                className="detail-panel detail-stok"
-                aria-labelledby="judul-stok"
-              >
-                <h2 id="judul-stok" className="detail-panel-judul">
-                  Ketersediaan per toko
-                </h2>
-
-                <div className="detail-panel-isi">
-                  {/* Tiga jawaban berbeda, dan ketiganya harus terbaca
-                      berbeda: belum terbaca (galat), nol (habis), ada angka. */}
-                  {alat.stocks === null ? (
-                    <p className="detail-petunjuk">
-                      Stok belum bisa dibaca saat ini. Hubungi admin untuk
-                      memastikan ketersediaan.
-                    </p>
-                  ) : (
-                    <>
-                      <table className="tabel-stok">
-                        <caption className="sr-only">
-                          Jumlah unit per status di tiap toko
-                        </caption>
-                        <thead>
-                          <tr>
-                            <th scope="col">Toko</th>
-                            <th scope="col" className="num">
-                              Ready
-                            </th>
-                            <th scope="col" className="num">
-                              Sedang cuci
-                            </th>
-                            <th scope="col" className="num">
-                              Sedang packing
-                            </th>
-                            <th scope="col">Estimasi ready berikutnya</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {alat.stocks.map((s) => (
-                            <tr key={s.locationId}>
-                              <th scope="row">{s.locationName}</th>
-                              <td
-                                className="num num-utama"
-                                data-angka
-                                data-label="Ready"
-                              >
-                                {s.qtyReady}
-                              </td>
-                              <td
-                                className="num"
-                                data-angka
-                                data-label="Sedang cuci"
-                              >
-                                {s.qtyCuci}
-                              </td>
-                              <td
-                                className="num"
-                                data-angka
-                                data-label="Sedang packing"
-                              >
-                                {s.qtyPacking}
-                              </td>
-                              {/* Kolom ini isinya kalimat, bukan angka: kalau
-                                  ikut kelas num teksnya rata kanan sementara
-                                  judul kolomnya rata kiri. */}
-                              <td data-label="Estimasi ready">belum dihitung</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-
-                      <p className="detail-petunjuk">
-                        Angka <b>cuci</b> dan <b>packing</b> ditampilkan supaya
-                        kelihatan kenapa ready belum bertambah, bukan hanya angka
-                        ready yang kecil. Kolom estimasi masih{" "}
-                        <b>belum dihitung</b> karena tanggal kembali belum
-                        dicatat per unit.
-                      </p>
-
-                      {/* Klien mengeluh pelanggan membaca angka online sebagai
-                          jaminan. Karena itu peringatannya menempel pada tabel,
-                          bukan disembunyikan di kaki halaman. */}
-                      <p className="detail-catatan">
-                        Angka ini berubah setiap hari dan bukan jaminan. Admin
-                        mengonfirmasi ketersediaan setelah pesanan dikirim.
-                      </p>
-                    </>
-                  )}
-                </div>
-              </section>
             </div>
           </>
         ) : null}

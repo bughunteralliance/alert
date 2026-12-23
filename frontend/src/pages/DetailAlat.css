@@ -53,17 +53,14 @@
 
 /* ---------- Kerangka dua kolom ---------- */
 
-/* Tabel ketersediaan ada di bawah foto (kolom kiri) tapi panel pilih di kanan
-   setinggi keduanya. grid-template-areas dipakai supaya di layar kecil panel
-   pilih bisa naik ke atas tabel lewat satu baris media query, tanpa mengubah
-   urutan elemen di HTML — urutan DOM yang diacak akan mengacaukan urutan baca
-   pembaca layar. */
+/* Panel pilih di kanan setinggi kolom foto+keterangan. grid-template-areas
+   dipakai supaya di layar kecil panel pilih bisa turun ke bawah lewat satu
+   baris media query, tanpa mengubah urutan elemen di HTML — urutan DOM yang
+   diacak akan mengacaukan urutan baca pembaca layar. */
 .detail-kolom {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
-  grid-template-areas:
-    "kepala sisi"
-    "stok sisi";
+  grid-template-areas: "kepala sisi";
   gap: 24px 28px;
   align-items: start;
 }
@@ -84,10 +81,6 @@
   gap: 16px;
   position: sticky;
   top: 16px;
-}
-
-.detail-stok {
-  grid-area: stok;
 }
 
 /* ---------- Foto ---------- */
@@ -342,74 +335,10 @@
   color: var(--muted);
 }
 
-/* ---------- Tabel ketersediaan ---------- */
-
-.tabel-stok {
-  width: 100%;
-  border-collapse: collapse;
-  background: var(--surface);
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-kecil);
-  overflow: hidden;
-}
-
-.tabel-stok th,
-.tabel-stok td {
-  padding: 11px 12px;
-  text-align: left;
-  border-bottom: 1px solid var(--line);
-  font-size: 15px;
-}
-
-.tabel-stok thead th {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-  background: var(--sel);
-}
-
-/* Di layar lebar tabel ini selebar ~1200px. Tanpa lebar kolom, angka dan judul
-   kolomnya berjauhan sampai ratusan piksel dan mata harus melompat untuk
-   mencocokkan. Kolom angka dikunci, sisa ruang diberikan ke kolom teks. */
-.tabel-stok thead th.num {
-  width: 132px;
-}
-
-/* Nama toko pendek ("Toko 1"); tanpa lebar kolom ia menelan lebih dari separuh
-   tabel dan sisa ruang justru dirampas dari kolom estimasi. */
-.tabel-stok thead th:first-child {
-  width: 240px;
-}
-
-/* Header kolom angka ikut rata kanan seperti isinya. Kalau dibiarkan rata
-   kiri, judul kolom dan angkanya berdiri di dua sisi berbeda dan mata harus
-   melompat untuk mencocokkan. */
-.tabel-stok .num {
-  text-align: right;
-  white-space: nowrap;
-}
-
-/* Ready adalah angka yang dicari pelanggan; cuci dan packing hanya penjelas.
-   Ditebalkan supaya mata mendarat di kolom itu lebih dulu. */
-.tabel-stok .num-utama {
-  font-weight: 700;
-}
-
-.tabel-stok tbody tr:last-child th,
-.tabel-stok tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.tabel-stok tbody th {
-  font-weight: 600;
-}
-
-/* Catatan jaminan menempel pada tabel, bukan di kaki halaman: klien mengeluh
-   pelanggan membaca angka online sebagai janji stok. */
+/* Catatan jaminan menempel pada bagian ketersediaan, bukan di kaki halaman:
+   klien mengeluh pelanggan membaca angka online sebagai janji stok. */
 .detail-catatan {
-  margin: 0;
+  margin: 14px 0 0;
   max-width: 68ch;
   font-size: 14px;
   line-height: 1.5;
@@ -433,15 +362,14 @@
   background-color: var(--sel);
 }
 
-/* ---------- Layar sedang: panel pilih turun ke bawah, tetap di atas tabel ---------- */
+/* ---------- Layar sedang: panel pilih turun ke bawah kolom utama ---------- */
 
 @media (max-width: 900px) {
   .detail-kolom {
     grid-template-columns: 1fr;
     grid-template-areas:
       "kepala"
-      "sisi"
-      "stok";
+      "sisi";
     gap: 20px;
   }
 
@@ -458,67 +386,3 @@
   }
 }
 
-/* ---------- Layar kecil: tabel jadi daftar per toko ---------- */
-
-/* Lima kolom tidak akan terbaca di lebar 390px tanpa geser ke samping, dan
-   tabel yang harus digeser membuat kolom kanan tidak pernah terlihat. Jadi
-   setiap baris berubah jadi satu blok dengan label di kiri dan angka di kanan;
-   isinya sama, hanya susunannya yang berbeda. Label diambil dari atribut
-   data-label supaya tidak perlu menulis ulang teks kolom di JavaScript. */
-@media (max-width: 640px) {
-  .tabel-stok,
-  .tabel-stok tbody,
-  .tabel-stok tr,
-  .tabel-stok th,
-  .tabel-stok td {
-    display: block;
-    width: 100%;
-  }
-
-  .tabel-stok thead {
-    display: none;
-  }
-
-  .tabel-stok {
-    border: 0;
-    background: none;
-    border-radius: 0;
-  }
-
-  .tabel-stok tr {
-    border: 1.5px solid var(--line);
-    border-radius: var(--radius-kecil);
-    background: var(--surface);
-    padding: 10px 12px;
-    margin-bottom: 10px;
-  }
-
-  .tabel-stok tbody th {
-    border: 0;
-    padding: 0 0 6px;
-    font-size: 16px;
-  }
-
-  .tabel-stok tbody td {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    border: 0;
-    padding: 4px 0;
-    text-align: right;
-  }
-
-  .tabel-stok tbody td::before {
-    content: attr(data-label);
-    text-align: left;
-    font-size: 14px;
-    color: var(--muted);
-    /* Label tidak boleh menyusut sampai menempel ke angkanya; kalau tidak
-       cukup ruang, nilainya yang turun ke baris berikut. */
-    flex: 0 0 auto;
-  }
-
-  .tabel-stok tbody tr:last-child {
-    margin-bottom: 0;
-  }
-}
