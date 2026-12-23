@@ -1,0 +1,94 @@
+/* Token ALERT, dari DESIGN.md bagian 2 dan 3.
+   Dua set: terang dan gelap. Gelap aktif otomatis mengikuti perangkat,
+   atau dipaksa lewat atribut data-theme pada <html>. */
+
+:root {
+  /* Warna terang */
+  --brand: #2a3a30;
+  --bg: #f2f5f0;
+  --surface: #ffffff;
+  --ink: #1c2921;
+  --muted: #56675c;
+  --line: #d3dcd3;
+  --sage: #9fb8a5;
+  --sel: #e3ece4;
+  --btn: #2a3a30;
+  --bt: #ffffff;
+  --ok: #4f9d69;
+  --alert: #f26a21;
+  --off: #8a968e;
+  --warn: #f6efd9;
+  --wi: #5c4a14;
+  --err: #8a2a13;
+
+  /* Teks di atas --brand */
+  --on-brand: #f4f7f3;
+
+  /* Warna ilustrasi garis di atas --brand (DESIGN.md bagian 4). */
+  --ilustrasi: #d6e5d9;
+
+  /* Tipografi */
+  --head: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Kerangka.
+     --lebar cuma batas atas, bukan lebar tetap: di layar 1920 dulu isi
+     terkunci 1120px sehingga menyisakan 400px kosong di kiri dan kanan. Batas
+     atas tetap dipasang supaya di monitor ultrawide baris teks tidak jadi
+     sepanjang layar dan susah dibaca.
+     --sisi ikut melebar bersama layar: 16px di ponsel, sampai 48px di desktop,
+     supaya isi tidak menempel ke tepi layar besar. */
+  --lebar: 1680px;
+  --sisi: clamp(16px, 3vw, 48px);
+  --radius: 14px;
+  --radius-kecil: 10px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a251e;
+    --surface: #263429;
+    --ink: #eef3ee;
+    --muted: #a6b8ab;
+    --line: #3b4f42;
+    --sel: #2f4436;
+    --btn: #d6e5d9;
+    --bt: #1c2921;
+    --warn: #3a3519;
+    --wi: #eadfae;
+    --err: #ffb4a2;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #1a251e;
+  --surface: #263429;
+  --ink: #eef3ee;
+  --muted: #a6b8ab;
+  --line: #3b4f42;
+  --sel: #2f4436;
+  --btn: #d6e5d9;
+  --bt: #1c2921;
+  --warn: #3a3519;
+  --wi: #eadfae;
+  --err: #ffb4a2;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f2f5f0;
+  --surface: #ffffff;
+  --ink: #1c2921;
+  --muted: #56675c;
+  --line: #d3dcd3;
+  --sel: #e3ece4;
+  --btn: #2a3a30;
+  --bt: #ffffff;
+  --warn: #f6efd9;
+  --wi: #5c4a14;
+  --err: #8a2a13;
+  color-scheme: light;
+}

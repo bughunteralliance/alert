@@ -1,0 +1,56 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASS}
+      MYSQL_DATABASE: ${DB_NAME}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p${DB_PASS}"]
+      interval: 5s
+      retries: 10
+    networks:
+      - app-net
+
+  backend:
+    build: ./backend          # mengarah ke folder backend
+    restart: unless-stopped
+    ports:
+      - "3100:3100"
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASS: ${DB_PASS}
+      DB_NAME: ${DB_NAME}
+      SESSION_SECRET: ${SESSION_SECRET}
+      NODE_ENV: ${NODE_ENV}
+    volumes:
+      - backend_uploads:/app/uploads   # gambar alat bertahan saat rebuild
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app-net
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "5273:5173"             # 5173 host sudah dipakai taskflow-frontend
+    volumes:
+      - ./frontend:/app        # bind mount untuk HMR
+      - /app/node_modules      # node_modules milik container, jangan ditimpa host
+    depends_on:
+      - backend
+    networks:
+      - app-net
+
+volumes:
+  mysql_data:
+  backend_uploads:
+
+networks:
+  app-net:

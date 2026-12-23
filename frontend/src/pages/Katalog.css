@@ -1,0 +1,587 @@
+/* Gaya halaman 01 Katalog.
+
+   Semua target sentuh minimal 44px, sesuai DESIGN.md bagian 11.
+   Oranye (--alert) tidak dipakai di halaman ini karena tidak ada hal yang
+   butuh tindakan mendesak. Prinsip "satu oranye" hanya berguna kalau
+   oranye-nya jarang muncul. */
+
+/* ---------- Header ---------- */
+
+.situs {
+  background: var(--brand);
+  color: var(--on-brand);
+  position: sticky;
+  top: 0;
+  z-index: 7;
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.header-isi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-block: 12px;
+}
+
+.merek {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  color: inherit;
+  text-decoration: none;
+  padding-block: 6px;
+}
+
+/* Barlow Condensed 600 dengan jarak huruf lebar. Ini satu-satunya tempat
+   jarak huruf dipakai lebar, supaya nama merek punya bobot sendiri. */
+.merek b {
+  font: 600 26px/1 var(--head);
+  letter-spacing: 0.14em;
+}
+
+.merek small {
+  font-size: 12px;
+  opacity: 0.72;
+}
+
+.menu {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.menu-tautan,
+.menu-segera {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  color: inherit;
+  opacity: 0.85;
+}
+
+.menu-tautan:hover {
+  background: rgb(255 255 255 / 0.1);
+  opacity: 1;
+}
+
+.menu-tautan[aria-current="page"] {
+  background: rgb(255 255 255 / 0.14);
+  opacity: 1;
+}
+
+/* Menu tanpa halaman: bukan tautan, bukan tombol. Kursor biasa supaya
+   tidak terbaca sebagai sesuatu yang bisa ditekan. */
+.menu-segera {
+  opacity: 0.66;
+  cursor: default;
+}
+
+.menu-segera small {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.9;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  background: var(--brand);
+  color: var(--on-brand);
+  position: relative;
+  overflow: hidden;
+  /* Kontur peta gunung, motif identitas ALERT (DESIGN.md bagian 4). */
+  background-image:
+    repeating-radial-gradient(
+      ellipse at 88% 20%,
+      transparent 0 14px,
+      rgb(255 255 255 / 0.08) 14px 15px
+    ),
+    repeating-radial-gradient(
+      ellipse at 70% 120%,
+      transparent 0 18px,
+      rgb(255 255 255 / 0.06) 18px 19px
+    );
+}
+
+.hero-isi {
+  padding-block: 44px 40px;
+}
+
+.hero h1 {
+  font-size: clamp(44px, 8vw, 84px);
+  font-weight: 700;
+  line-height: 0.92;
+  margin-bottom: 14px;
+  max-width: 11ch;
+}
+
+.hero p {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 18px;
+  opacity: 0.88;
+}
+
+/* ---------- Isi utama ---------- */
+
+.isi-utama {
+  padding-block: 26px 32px;
+}
+
+/* Ruang di dasar halaman supaya kartu terakhir tidak tertutup bar pilihan
+   saat bar itu muncul. */
+.alat-cari {
+  margin-bottom: 12px;
+}
+
+.alat-cari input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-kecil);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.alat-cari input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* ---------- Chip ---------- */
+
+.chip-baris {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.chip {
+  /* 44px, bukan 39px seperti prototipe: ini target sentuh di ponsel. */
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--sel);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--btn);
+  border-color: var(--btn);
+  color: var(--bt);
+}
+
+.chip[aria-pressed="true"]:hover {
+  background: var(--btn);
+}
+
+/* ---------- Catatan ---------- */
+
+.catatan {
+  background: var(--warn);
+  color: var(--wi);
+  border-radius: var(--radius-kecil);
+  padding: 12px 16px;
+  font-size: 15px;
+  margin: 0 0 22px;
+}
+
+/* ---------- Grid dan kartu ---------- */
+
+.grid-alat {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+  gap: 18px;
+}
+
+.kartu {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+/* Terpilih: garis dan cincin sage, seperti DESIGN.md bagian 6. */
+.kartu[data-dipilih="true"] {
+  border-color: var(--sage);
+  box-shadow: 0 0 0 2px var(--sage);
+}
+
+.kartu-foto {
+  aspect-ratio: 4 / 3;
+  background: var(--brand);
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  /* Titik asal kontur berbeda per kartu supaya polanya tidak berulang
+     identik di sebelah-sebelah. */
+  background-image: repeating-radial-gradient(
+    ellipse at 30% 40%,
+    transparent 0 11px,
+    rgb(255 255 255 / 0.09) 11px 12px
+  );
+}
+
+.kartu:nth-child(4n + 2) .kartu-foto {
+  background-image: repeating-radial-gradient(
+    ellipse at 70% 30%,
+    transparent 0 11px,
+    rgb(255 255 255 / 0.09) 11px 12px
+  );
+}
+
+.kartu:nth-child(4n + 3) .kartu-foto {
+  background-image: repeating-radial-gradient(
+    ellipse at 80% 65%,
+    transparent 0 11px,
+    rgb(255 255 255 / 0.09) 11px 12px
+  );
+}
+
+.kartu:nth-child(4n + 4) .kartu-foto {
+  background-image: repeating-radial-gradient(
+    ellipse at 20% 75%,
+    transparent 0 11px,
+    rgb(255 255 255 / 0.09) 11px 12px
+  );
+}
+
+.ilustrasi {
+  width: 62%;
+  height: auto;
+  stroke: #d6e5d9;
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Foto asli dari items.image_url menggantikan ilustrasi. */
+.kartu-gambar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Penanda terpilih di pojok foto. Teks, bukan hanya warna, supaya statusnya
+   tetap terbaca tanpa membedakan warna. */
+.kartu-centang {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--on-brand);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 700;
+  display: none;
+}
+
+.kartu[data-dipilih="true"] .kartu-centang {
+  display: block;
+}
+
+.kartu-isi {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.kartu-nama {
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.kartu-spek {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+
+  /* Spesifikasi dari klien bisa panjang. Dua baris cukup untuk kartu,
+     sisanya dipotong supaya tinggi kartu tetap sejajar. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.kartu-harga {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.kartu-harga small {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.kartu-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0 12px;
+  font-size: 14px;
+  min-height: 22px;
+}
+
+/* Dua aksi berdampingan di dasar kartu. Tombol pilih mengambil sisa lebar
+   karena itu aksi utama; tautan detail selebar isinya supaya tidak terlihat
+   sama penting. Keduanya tetap 44px agar bisa ditekan di ponsel. */
+.kartu-aksi {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.kartu-tautan {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-kecil);
+  color: var(--ink);
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.kartu-tautan:hover {
+  background: var(--sel);
+  border-color: var(--ink);
+}
+
+/* Chip label kartu (Habis pakai, Paket, Tersedia N, Habis) ada di
+   styles/base.css sebagai .lencana: halaman detail alat memakai chip yang
+   sama, dan .tag sudah dipakai Persediaan.css. */
+
+.kartu-pilih {
+  flex: 1;
+  min-height: 44px;
+  border: 1.5px solid var(--btn);
+  border-radius: var(--radius-kecil);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kartu-pilih:hover {
+  background: var(--sel);
+}
+
+.kartu[data-dipilih="true"] .kartu-pilih {
+  background: var(--btn);
+  color: var(--bt);
+}
+
+/* ---------- Keadaan memuat ---------- */
+
+.kartu-mati {
+  pointer-events: none;
+}
+
+.kartu-foto-mati {
+  background-image: none;
+  background-color: var(--sel);
+}
+
+/* ---------- Keadaan galat dan kosong ---------- */
+
+/* .garis-mati, .pesan-state, .tombol-teks pindah ke styles/base.css karena
+   dipakai juga oleh halaman detail alat. */
+
+/* ---------- Bar pilihan ---------- */
+
+.bar-pilihan {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  background: var(--brand);
+  color: var(--on-brand);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  transform: translateY(100%);
+  visibility: hidden;
+  transition: transform 0.2s, visibility 0.2s;
+}
+
+.bar-pilihan[data-tampil="true"] {
+  transform: none;
+  visibility: visible;
+}
+
+.bar-isi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-block: 12px;
+}
+
+.bar-ringkas {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.bar-ringkas b {
+  display: block;
+  font: 600 20px/1.2 var(--head);
+}
+
+.bar-ringkas span {
+  display: block;
+  font-size: 14px;
+  opacity: 0.82;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar-kosongkan {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.bar-lanjut {
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--radius-kecil);
+  background: var(--on-brand);
+  color: var(--brand);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1.15;
+}
+
+.bar-lanjut small {
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* Nonaktif tapi tetap terbaca: kontras dijaga di atas 4.5:1, bukan 3.35:1
+   seperti temuan terbuka di DESIGN.md bagian 2. */
+.bar-lanjut:disabled {
+  background: rgb(255 255 255 / 0.16);
+  color: rgb(255 255 255 / 0.78);
+  cursor: not-allowed;
+}
+
+/* ---------- Kaki halaman ---------- */
+
+.kaki {
+  background: var(--brand);
+  color: var(--on-brand);
+  padding-block: 28px;
+  /* --tinggi-bar diukur oleh SelectionBar dan berisi 0px saat tidak ada
+     yang dipilih. Padding tetap 104px akan menyisakan ruang kosong padahal
+     bar tidak tampil, dan tetap kurang di ponsel sempit. */
+  padding-bottom: calc(28px + var(--tinggi-bar, 0px) + 20px);
+}
+
+.kaki-isi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  align-items: baseline;
+}
+
+.kaki-isi b {
+  font: 600 22px/1 var(--head);
+  letter-spacing: 0.14em;
+}
+
+.kaki-isi span,
+.kaki-isi p {
+  font-size: 14px;
+  opacity: 0.82;
+  margin: 0;
+}
+
+.kaki-isi p {
+  flex-basis: 100%;
+}
+
+/* ---------- Layar kecil ---------- */
+
+@media (max-width: 560px) {
+  .header-isi {
+    gap: 8px;
+  }
+
+  .menu {
+    gap: 2px;
+  }
+
+  .menu-tautan,
+  .menu-segera {
+    padding: 6px 9px;
+    font-size: 14px;
+  }
+
+  /* Label "segera hadir" disembunyikan di layar sempit supaya header
+     tidak berdesakan. Statusnya tetap dibacakan lewat aria-disabled. */
+  .menu-segera small {
+    display: none;
+  }
+
+  .merek small {
+    display: none;
+  }
+
+  .hero-isi {
+    padding-block: 32px 28px;
+  }
+
+  .bar-lanjut {
+    width: 100%;
+  }
+}

@@ -1,0 +1,400 @@
+/* Gaya halaman 02 Detail alat, mengikuti wireframe 02-detail-item.html.
+
+   Susunan: remah roti, lalu dua kolom. Kiri berisi foto, judul, harga, dan
+   tabel spesifikasi, di bawahnya panel "Ketersediaan per toko". Kanan berisi
+   panel "Masukkan ke pesanan" dan banner putus-putus.
+
+   Kelas bersama (wadah, sr-only, lencana, pesan-state, tombol-teks, garis-mati)
+   tidak diduplikasi di sini: semuanya ada di styles/base.css, jadi halaman ini
+   tetap bergaya walau dibuka langsung dari tautan tanpa lewat katalog.
+
+   Semua target sentuh minimal 44px, sesuai DESIGN.md bagian 11.
+
+   Tiga kelas memakai awalan `alat-`, bukan `detail-`: .alat-kepala,
+   .alat-remah, dan .alat-label. Sebabnya CSS di aplikasi ini global — semua
+   CSS halaman ikut termuat karena rutenya diimpor statis — dan
+   DetailPesanan.css sudah memakai .detail-kepala, .detail-remah, serta
+   .detail-label untuk hal yang berbeda. Nama yang sama membuat halaman detail
+   alat tampil sebagai flex dengan gap 8px, bukan dua kolom. Awalan `alat-`
+   memisahkan keduanya tanpa menyentuh halaman pesanan milik orang lain. */
+
+.detail-utama {
+  padding-block: 16px 40px;
+}
+
+/* ---------- Remah roti ---------- */
+
+.alat-remah {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.alat-remah a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  text-decoration: underline;
+}
+
+.alat-remah a:hover {
+  color: var(--ink);
+}
+
+.alat-remah [aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- Kerangka dua kolom ---------- */
+
+/* Panel pilih di kanan setinggi kolom foto+keterangan. grid-template-areas
+   dipakai supaya di layar kecil panel pilih bisa turun ke bawah lewat satu
+   baris media query, tanpa mengubah urutan elemen di HTML — urutan DOM yang
+   diacak akan mengacaukan urutan baca pembaca layar. */
+.detail-kolom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+  grid-template-areas: "kepala sisi";
+  gap: 24px 28px;
+  align-items: start;
+}
+
+.alat-kepala {
+  grid-area: kepala;
+  display: grid;
+  /* Dua kolom berbagi lebar, bukan foto selebar 320px mati: di layar lebar
+     foto ikut membesar dan keterangan tidak jadi baris teks sepanjang 1200px. */
+  grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.detail-sisi {
+  grid-area: sisi;
+  display: grid;
+  gap: 16px;
+  position: sticky;
+  top: 16px;
+}
+
+/* ---------- Foto ---------- */
+
+/* Satu foto utama + tiga slot opsional di bawahnya. Slotnya dibuat 3 kolom
+   sama lebar supaya tetap rapi saat foto asli dari klien belum ada. */
+.detail-galeri {
+  display: grid;
+  gap: 12px;
+}
+
+.detail-rol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.detail-foto {
+  aspect-ratio: 4 / 3;
+  position: relative;
+  overflow: hidden;
+  background: var(--brand);
+  border-radius: var(--radius);
+  display: grid;
+  place-items: center;
+  background-image: repeating-radial-gradient(
+    ellipse at 30% 40%,
+    transparent 0 14px,
+    rgb(255 255 255 / 0.09) 14px 15px
+  );
+}
+
+.detail-foto .ilustrasi {
+  width: 58%;
+}
+
+/* Foto asli dari items.image_url (utama) dan item_images (tambahan). Menutup
+   penuh kotak 4:3 supaya foto beragam rasio tidak bikin tinggi kartu beda. */
+.detail-foto-gambar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Slot foto tambahan yang belum diisi. Garis putus-putus membedakannya dari
+   foto utama, jadi orang tidak mengira gambarnya gagal dimuat. */
+.detail-foto-kosong {
+  aspect-ratio: 4 / 3;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius-kecil);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.detail-foto-kosong small {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* ---------- Keterangan alat ---------- */
+
+.detail-info h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700;
+  line-height: 1.02;
+  margin: 0 0 10px;
+}
+
+.detail-harga {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.detail-harga small {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.detail-harga-contoh {
+  margin: 2px 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.alat-label {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 22px;
+  margin-bottom: 16px;
+}
+
+.detail-garis {
+  border: 0;
+  border-top: 1.5px solid var(--line);
+  margin: 0 0 14px;
+}
+
+/* Deskripsi alat menggantikan daftar spesifikasi. Dibatasi 46-68ch supaya di
+   layar lebar barisnya tidak jadi sepanjang 700px. */
+.detail-deskripsi h2 {
+  margin: 0 0 8px;
+  font-family: var(--head);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.detail-deskripsi p {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.detail-petunjuk {
+  margin: 0;
+  /* Di layar lebar panel ketersediaan selebar 1200px lebih; baris sepanjang itu
+     bikin mata kehilangan tempat saat pindah baris. */
+  max-width: 68ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- Panel ---------- */
+
+.detail-panel {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+.detail-panel-judul {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.detail-panel-isi {
+  display: grid;
+  gap: 12px;
+}
+
+/* ---------- Kotak centang pilih alat ---------- */
+
+/* Baris centang dibuat setinggi 48px dan selebar panel: satu-satunya aksi
+   utama halaman ini harus paling mudah ditekan, termasuk di ponsel. */
+.detail-centang {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-kecil);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.detail-centang:has(input:checked) {
+  border-color: var(--btn);
+  background: var(--sel);
+}
+
+.detail-centang input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--btn);
+  cursor: pointer;
+}
+
+.detail-batalkan {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.detail-batalkan:hover {
+  color: var(--ink);
+}
+
+.detail-lanjut {
+  display: grid;
+  gap: 2px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--btn);
+  border-radius: var(--radius-kecil);
+  background: var(--btn);
+  color: var(--bt);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* Tombol lanjut memang belum bisa dipakai: halaman form pesanan belum ada.
+   Dinonaktifkan, bukan disembunyikan — menghilangkan tombol membuat orang
+   mengira alurnya berhenti di sini.
+
+   Keadaan nonaktif memakai warna sendiri, bukan opacity: teks putih di atas
+   latar gelap yang dipudarkan jadi abu-abu tidak lolos kontras, padahal teks
+   itulah yang menjelaskan kenapa tombolnya mati. */
+.detail-lanjut:disabled {
+  background: var(--sel);
+  border-color: var(--line);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.detail-lanjut small {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.detail-kembali {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-kecil);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.detail-kembali:hover {
+  background: var(--sel);
+}
+
+/* Banner putus-putus dari wireframe: pengingat bahwa pengajuan pesanan terjadi
+   di katalog, bukan di halaman ini. */
+.detail-banner {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius-kecil);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Catatan jaminan menempel pada bagian ketersediaan, bukan di kaki halaman:
+   klien mengeluh pelanggan membaca angka online sebagai janji stok. */
+.detail-catatan {
+  margin: 14px 0 0;
+  max-width: 68ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  border-left: 3px solid var(--sage);
+  padding-left: 12px;
+}
+
+/* ---------- Keadaan memuat ---------- */
+
+.detail-memuat {
+  display: grid;
+  grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+  gap: 28px;
+  align-items: start;
+  margin-top: 8px;
+}
+
+.detail-foto-mati {
+  background-image: none;
+  background-color: var(--sel);
+}
+
+/* ---------- Layar sedang: panel pilih turun ke bawah kolom utama ---------- */
+
+@media (max-width: 900px) {
+  .detail-kolom {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "kepala"
+      "sisi";
+    gap: 20px;
+  }
+
+  .detail-sisi {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .alat-kepala,
+  .detail-memuat {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
