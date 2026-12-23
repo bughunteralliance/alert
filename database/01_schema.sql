@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS items (
   item_name     VARCHAR(100)  NOT NULL,
   slug          VARCHAR(60)   NOT NULL,
   category      VARCHAR(50)   NOT NULL,
-  spec_short    VARCHAR(150)  NULL,
+  description   VARCHAR(500)  NULL,
   unit          VARCHAR(10)   NOT NULL DEFAULT 'hari',
   rental_price  DECIMAL(12,2) NOT NULL,
   image_url     VARCHAR(255)  NULL,
@@ -51,6 +51,21 @@ CREATE TABLE IF NOT EXISTS items (
   CONSTRAINT chk_items_slug_fmt CHECK (
     slug COLLATE utf8mb4_bin REGEXP '^[a-z0-9]+(-[a-z0-9]+)*$'
   )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- item_images: gambar tambahan alat (maksimal 4 per alat, dijaga di kode).
+-- Gambar utama tetap di `items.image_url`; tabel ini hanya untuk galeri.
+-- ON DELETE CASCADE: gambar ikut terhapus saat alatnya dihapus.
+CREATE TABLE IF NOT EXISTS item_images (
+  image_id   INT          AUTO_INCREMENT PRIMARY KEY,
+  item_id    INT          NOT NULL,
+  image_url  VARCHAR(255) NOT NULL,
+  sort_order TINYINT      NOT NULL DEFAULT 0,
+  created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_item_images (item_id, sort_order),
+  CONSTRAINT fk_item_images_item FOREIGN KEY (item_id) REFERENCES items(item_id)
+    ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 

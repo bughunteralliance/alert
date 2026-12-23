@@ -10,6 +10,8 @@ export default defineConfig({
     // Browser tetap bicara ke origin :5173, jadi tidak ada masalah CORS.
     proxy: {
       '/api': 'http://backend:3100',
+      // File gambar alat disajikan backend, bukan oleh Vite.
+      '/uploads': 'http://backend:3100',
     },
   },
 })

@@ -23,7 +23,7 @@ SET NAMES utf8mb4;
 -- 14 baris. 13 aktif, 1 nonaktif (tenda-6-orang) untuk menguji filter
 -- is_active di endpoint /api/katalog.
 INSERT INTO items
-  (item_name, slug, category, spec_short, unit, rental_price, is_consumable, is_package, is_active)
+  (item_name, slug, category, description, unit, rental_price, is_consumable, is_package, is_active)
 VALUES
   -- Tenda
   ('Tenda 2 Orang',        'tenda-2-orang',      'Tenda',        '[spesifikasi dari klien]',                                    'hari', 30000, 0, 0, 1),

@@ -234,6 +234,7 @@
   aspect-ratio: 4 / 3;
   background: var(--brand);
   position: relative;
+  overflow: hidden;
   display: grid;
   place-items: center;
   /* Titik asal kontur berbeda per kartu supaya polanya tidak berulang
@@ -277,6 +278,15 @@
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Foto asli dari items.image_url menggantikan ilustrasi. */
+.kartu-gambar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* Penanda terpilih di pojok foto. Teks, bukan hanya warna, supaya statusnya

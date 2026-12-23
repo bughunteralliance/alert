@@ -1,5 +1,6 @@
 const express = require("express");
 const session = require("express-session");
+const path = require("node:path");
 const errorHandler = require("./middleware/errorHandler");
 
 const katalog = require("./modules/katalog");
@@ -11,7 +12,13 @@ const pesanan = require("./modules/pesanan");
 const persediaan = require("./modules/persediaan");
 
 const app = express();
-app.use(express.json());
+
+// Gambar alat dikirim sebagai data URL base64, jadi batas bawaan 100 kb
+// dinaikkan. Ukuran per gambar tetap divalidasi di controller (5 MB).
+app.use(express.json({ limit: "10mb" }));
+
+// File gambar alat disimpan di volume uploads dan disajikan apa adanya.
+app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
 
 // Sesi staf disimpan di memori (cukup untuk development).
 // Cookie hanya bisa dibaca server (httpOnly), dan secure di production.

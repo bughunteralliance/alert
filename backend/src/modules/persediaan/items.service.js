@@ -21,7 +21,7 @@ const BENTUK = (row) => ({
   name: row.item_name,
   slug: row.slug,
   category: row.category,
-  spec: row.spec_short,
+  spec: row.description,
   unit: row.unit,
   price: Number(row.rental_price),
   imageUrl: row.image_url,
@@ -44,7 +44,7 @@ exports.findAvailable = async ({ category } = {}) => {
   }
 
   const [rows] = await pool.query(
-    `SELECT item_id, item_name, slug, category, spec_short, unit,
+    `SELECT item_id, item_name, slug, category, description, unit,
             rental_price, image_url, is_consumable, is_package
      FROM items
      WHERE ${where.join(" AND ")}
@@ -59,7 +59,7 @@ exports.findAvailable = async ({ category } = {}) => {
 // Mengembalikan null kalau tidak ada atau sedang nonaktif.
 exports.findBySlug = async (slug) => {
   const [rows] = await pool.query(
-    `SELECT item_id, item_name, slug, category, spec_short, unit,
+    `SELECT item_id, item_name, slug, category, description, unit,
             rental_price, image_url, is_consumable, is_package
      FROM items
      WHERE slug = ? AND is_active = 1

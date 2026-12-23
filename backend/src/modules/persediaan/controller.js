@@ -7,6 +7,9 @@
 // bentuk lama yang dibaca halaman frontend (nama, tarif_per_hari, uraian, ...)
 // supaya UI tidak perlu diubah semua sekaligus.
 
+const fs = require("node:fs");
+const path = require("node:path");
+const crypto = require("node:crypto");
 const pool = require("../../db/pool");
 
 const STATUS_STOK = [
@@ -77,6 +80,75 @@ function validasiNama(value, label, field, max = 100) {
   return nama;
 }
 
+// ===== Gambar alat =====
+// File disimpan di /app/uploads/items (volume Docker), sedangkan
+// items.image_url hanya menyimpan path pendeknya. Browser mengirim gambar
+// baru sebagai data URL base64.
+const UPLOAD_ITEMS = path.join(__dirname, "..", "..", "..", "uploads", "items");
+const EKSTENSI_GAMBAR = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+const MAX_GAMBAR_TAMBAHAN = 4;
+const MAX_UKURAN_GAMBAR = 5 * 1024 * 1024;
+
+function isDataGambar(nilai) {
+  return typeof nilai === "string" && nilai.startsWith("data:");
+}
+
+function simpanGambar(dataUrl, field) {
+  const cocok =
+    /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(
+      String(dataUrl ?? "")
+    );
+  if (!cocok) {
+    throw httpError(422, "Format gambar harus JPEG, PNG, atau WebP.", field);
+  }
+  const isi = Buffer.from(cocok[2], "base64");
+  if (isi.length === 0) throw httpError(422, "Gambar kosong.", field);
+  if (isi.length > MAX_UKURAN_GAMBAR) {
+    throw httpError(422, "Ukuran gambar maksimal 5 MB.", field);
+  }
+  fs.mkdirSync(UPLOAD_ITEMS, { recursive: true });
+  const nama = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}.${
+    EKSTENSI_GAMBAR[cocok[1]]
+  }`;
+  fs.writeFileSync(path.join(UPLOAD_ITEMS, nama), isi);
+  return `/uploads/items/${nama}`;
+}
+
+function hapusFileGambar(urlGambar) {
+  const url = String(urlGambar ?? "");
+  if (!url.startsWith("/uploads/items/")) return;
+  fs.unlink(path.join(UPLOAD_ITEMS, path.basename(url)), () => {});
+}
+
+// null = field tidak dikirim, artinya galeri tidak diubah.
+function bacaGambarTambahan(nilai) {
+  if (nilai === undefined) return null;
+  if (!Array.isArray(nilai)) {
+    throw httpError(422, "Daftar gambar tambahan tidak valid.", "gambar_tambahan");
+  }
+  if (nilai.length > MAX_GAMBAR_TAMBAHAN) {
+    throw httpError(
+      422,
+      `Gambar tambahan maksimal ${MAX_GAMBAR_TAMBAHAN}.`,
+      "gambar_tambahan"
+    );
+  }
+  return nilai.map((n) => String(n ?? ""));
+}
+
+function validasiDeskripsi(value) {
+  if (value === undefined || value === null) return null;
+  const teks = String(value).trim();
+  if (teks.length > 500) {
+    throw httpError(422, "Deskripsi maksimal 500 karakter.", "deskripsi");
+  }
+  return teks || null;
+}
+
 async function slugUnik(conn, nama) {
   const base = slugify(nama) || "alat";
   let slug = base;
@@ -95,10 +167,21 @@ async function slugUnik(conn, nama) {
 // Bentuk balasan item untuk halaman Data Master.
 const ITEM_SELECT = `
   SELECT item_id AS id, slug, item_name AS nama, category AS kategori,
-         spec_short AS spesifikasi, rental_price AS tarif_per_hari,
-         is_package AS is_paket, is_consumable AS is_habis_pakai,
-         is_active, created_at, updated_at
+         description AS deskripsi, rental_price AS tarif_per_hari,
+         image_url AS gambar, is_package AS is_paket,
+         is_consumable AS is_habis_pakai, is_active, created_at, updated_at
   FROM items`;
+
+// Satu item lengkap dengan galeri gambarnya, dipakai balasan simpan.
+async function ambilItemLengkap(id) {
+  const [rows] = await pool.query(`${ITEM_SELECT} WHERE item_id = ?`, [id]);
+  if (rows.length === 0) return null;
+  const [galeri] = await pool.query(
+    "SELECT image_url FROM item_images WHERE item_id = ? ORDER BY sort_order",
+    [id]
+  );
+  return { ...rows[0], gambar_tambahan: galeri.map((g) => g.image_url) };
+}
 
 // Bentuk balasan toko untuk halaman Data Master.
 const LOKASI_SELECT = `
@@ -136,7 +219,7 @@ exports.listStok = async (req, res, next) => {
       params.push(parseId(req.query.location_id, "location_id"));
     }
     const [rows] = await pool.query(
-      `SELECT k.item_id, i.item_name AS item_nama,
+      `SELECT k.item_id, i.item_name AS item_nama, i.image_url AS gambar,
               i.category AS kategori, i.is_consumable AS is_habis_pakai,
               k.location_id, l.location_name AS lokasi_nama,
               COALESCE(SUM(CASE WHEN s.status = 'ready'        THEN s.qty END), 0) AS ready,
@@ -157,7 +240,7 @@ exports.listStok = async (req, res, next) => {
        LEFT JOIN stocks s
          ON s.item_id = k.item_id AND s.location_id = k.location_id
        ${where}
-       GROUP BY k.item_id, k.location_id, i.item_name, i.category,
+       GROUP BY k.item_id, k.location_id, i.item_name, i.image_url, i.category,
                 i.is_consumable, l.location_name
        ORDER BY i.item_name ASC, l.location_name ASC`,
       params
@@ -262,7 +345,21 @@ exports.listItems = async (req, res, next) => {
       `${ITEM_SELECT} ${where}
        ORDER BY is_active DESC, item_name ASC`
     );
-    res.json({ data: rows });
+    // Galeri diambil sekali untuk semua alat, bukan satu query per alat.
+    const [gambarRows] = await pool.query(
+      "SELECT item_id, image_url FROM item_images ORDER BY item_id, sort_order"
+    );
+    const galeri = new Map();
+    for (const g of gambarRows) {
+      if (!galeri.has(g.item_id)) galeri.set(g.item_id, []);
+      galeri.get(g.item_id).push(g.image_url);
+    }
+    res.json({
+      data: rows.map((row) => ({
+        ...row,
+        gambar_tambahan: galeri.get(row.id) ?? [],
+      })),
+    });
   } catch (err) {
     next(err);
   }
@@ -270,17 +367,28 @@ exports.listItems = async (req, res, next) => {
 
 exports.createItem = async (req, res, next) => {
   let conn;
+  const fileBaru = [];
   try {
     const nama = validasiNama(req.body.nama, "Nama alat", "nama", 100);
     const tarif = validasiTarif(req.body.tarif_per_hari);
     const kategori = req.body.kategori
       ? String(req.body.kategori).trim().slice(0, 50)
       : null;
-    const spesifikasi = req.body.spesifikasi
-      ? String(req.body.spesifikasi).trim().slice(0, 150)
-      : null;
+    const deskripsi = validasiDeskripsi(req.body.deskripsi);
     const isPaket = parseBool(req.body.is_paket) ? 1 : 0;
     const isHabisPakai = parseBool(req.body.is_habis_pakai) ? 1 : 0;
+
+    if (!isDataGambar(req.body.gambar)) {
+      throw httpError(422, "Gambar utama wajib diisi.", "gambar");
+    }
+    const gambarTambahan = bacaGambarTambahan(req.body.gambar_tambahan) ?? [];
+    if (gambarTambahan.some((g) => !isDataGambar(g))) {
+      throw httpError(
+        422,
+        "Gambar tambahan baru harus diunggah.",
+        "gambar_tambahan"
+      );
+    }
 
     conn = await pool.getConnection();
     await conn.beginTransaction();
@@ -294,22 +402,33 @@ exports.createItem = async (req, res, next) => {
     }
 
     const slug = await slugUnik(conn, nama);
+    const gambar = simpanGambar(req.body.gambar, "gambar");
+    fileBaru.push(gambar);
     const [hasil] = await conn.query(
       `INSERT INTO items
-         (item_name, slug, category, spec_short, unit, rental_price,
-          is_package, is_consumable)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+         (item_name, slug, category, description, unit, rental_price,
+          image_url, is_package, is_consumable)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         nama,
         slug,
         kategori,
-        spesifikasi,
+        deskripsi,
         isHabisPakai ? "buah" : "hari",
         tarif,
+        gambar,
         isPaket,
         isHabisPakai,
       ]
     );
+    for (const [i, g] of gambarTambahan.entries()) {
+      const url = simpanGambar(g, "gambar_tambahan");
+      fileBaru.push(url);
+      await conn.query(
+        "INSERT INTO item_images (item_id, image_url, sort_order) VALUES (?, ?, ?)",
+        [hasil.insertId, url, i]
+      );
+    }
     // Buat baris stok nol untuk semua toko. Status lain menyusul saat ada
     // perpindahan, jadi tidak perlu enam baris per toko.
     await conn.query(
@@ -319,10 +438,10 @@ exports.createItem = async (req, res, next) => {
     );
 
     await conn.commit();
-    const [rows] = await pool.query(`${ITEM_SELECT} WHERE item_id = ?`, [hasil.insertId]);
-    res.status(201).json({ data: rows[0] });
+    res.status(201).json({ data: await ambilItemLengkap(hasil.insertId) });
   } catch (err) {
     if (conn) await conn.rollback().catch(() => {});
+    fileBaru.forEach(hapusFileGambar);
     next(err);
   } finally {
     if (conn) conn.release();
@@ -331,6 +450,8 @@ exports.createItem = async (req, res, next) => {
 
 exports.updateItem = async (req, res, next) => {
   let conn;
+  const fileBaru = [];
+  const fileLama = [];
   try {
     const id = parseId(req.params.id, "id");
     conn = await pool.getConnection();
@@ -357,12 +478,10 @@ exports.updateItem = async (req, res, next) => {
           ? String(req.body.kategori).trim().slice(0, 50)
           : null
         : existing.category;
-    const spesifikasi =
-      req.body.spesifikasi !== undefined
-        ? req.body.spesifikasi
-          ? String(req.body.spesifikasi).trim().slice(0, 150)
-          : null
-        : existing.spec_short;
+    const deskripsi =
+      req.body.deskripsi !== undefined
+        ? validasiDeskripsi(req.body.deskripsi)
+        : existing.description;
     const isPaket =
       req.body.is_paket !== undefined
         ? parseBool(req.body.is_paket)
@@ -381,6 +500,47 @@ exports.updateItem = async (req, res, next) => {
           ? 1
           : 0
         : existing.is_active;
+
+    // Gambar utama hanya diganti kalau dikirim data gambar baru. Path lama
+    // yang dikirim ulang apa adanya dianggap tidak berubah.
+    let gambar = existing.image_url;
+    if (req.body.gambar !== undefined && req.body.gambar !== existing.image_url) {
+      if (!isDataGambar(req.body.gambar)) {
+        throw httpError(422, "Gambar utama wajib diisi.", "gambar");
+      }
+      gambar = simpanGambar(req.body.gambar, "gambar");
+      fileBaru.push(gambar);
+      if (existing.image_url) fileLama.push(existing.image_url);
+    }
+
+    // Galeri: null = tidak dikirim, berarti tidak diubah. Isi daftar boleh
+    // campuran path lama dan data URL baru; urutan daftar = urutan tampil.
+    const daftarGaleri = bacaGambarTambahan(req.body.gambar_tambahan);
+    let galeriLama = [];
+    let galeriBaru = [];
+    if (daftarGaleri !== null) {
+      const [rows] = await conn.query(
+        "SELECT image_url FROM item_images WHERE item_id = ? ORDER BY sort_order",
+        [id]
+      );
+      galeriLama = rows.map((r) => r.image_url);
+      for (const g of daftarGaleri) {
+        if (isDataGambar(g)) {
+          const url = simpanGambar(g, "gambar_tambahan");
+          fileBaru.push(url);
+          galeriBaru.push(url);
+        } else {
+          if (!galeriLama.includes(g)) {
+            throw httpError(
+              422,
+              "Gambar tambahan tidak dikenal.",
+              "gambar_tambahan"
+            );
+          }
+          galeriBaru.push(g);
+        }
+      }
+    }
 
     if (nama.toLowerCase() !== existing.item_name.toLowerCase()) {
       const [duplikat] = await conn.query(
@@ -410,17 +570,39 @@ exports.updateItem = async (req, res, next) => {
 
     await conn.query(
       `UPDATE items
-       SET item_name = ?, category = ?, spec_short = ?, rental_price = ?,
-           is_package = ?, is_consumable = ?, is_active = ?
+       SET item_name = ?, category = ?, description = ?, rental_price = ?,
+           image_url = ?, is_package = ?, is_consumable = ?, is_active = ?
        WHERE item_id = ?`,
-      [nama, kategori, spesifikasi, tarif, isPaket, isHabisPakai, isActive, id]
+      [
+        nama,
+        kategori,
+        deskripsi,
+        tarif,
+        gambar,
+        isPaket,
+        isHabisPakai,
+        isActive,
+        id,
+      ]
     );
 
+    if (daftarGaleri !== null) {
+      await conn.query("DELETE FROM item_images WHERE item_id = ?", [id]);
+      for (const [i, g] of galeriBaru.entries()) {
+        await conn.query(
+          "INSERT INTO item_images (item_id, image_url, sort_order) VALUES (?, ?, ?)",
+          [id, g, i]
+        );
+      }
+      fileLama.push(...galeriLama.filter((g) => !galeriBaru.includes(g)));
+    }
+
     await conn.commit();
-    const [rows] = await pool.query(`${ITEM_SELECT} WHERE item_id = ?`, [id]);
-    res.json({ data: rows[0] });
+    fileLama.forEach(hapusFileGambar);
+    res.json({ data: await ambilItemLengkap(id) });
   } catch (err) {
     if (conn) await conn.rollback().catch(() => {});
+    fileBaru.forEach(hapusFileGambar);
     next(err);
   } finally {
     if (conn) conn.release();
@@ -435,11 +617,15 @@ exports.deleteItem = async (req, res, next) => {
     await conn.beginTransaction();
 
     const [itemRows] = await conn.query(
-      "SELECT item_name FROM items WHERE item_id = ? FOR UPDATE",
+      "SELECT item_name, image_url FROM items WHERE item_id = ? FOR UPDATE",
       [id]
     );
     if (itemRows.length === 0) throw httpError(404, "Alat tidak ditemukan.");
     const nama = itemRows[0].item_name;
+    const [galeri] = await conn.query(
+      "SELECT image_url FROM item_images WHERE item_id = ?",
+      [id]
+    );
 
     const [stok] = await conn.query(
       "SELECT COALESCE(SUM(qty), 0) AS jumlah FROM stocks WHERE item_id = ?",
@@ -487,6 +673,9 @@ exports.deleteItem = async (req, res, next) => {
     await conn.query("DELETE FROM items WHERE item_id = ?", [id]);
 
     await conn.commit();
+    // File gambar baru dihapus setelah datanya benar-benar hilang.
+    hapusFileGambar(itemRows[0].image_url);
+    galeri.forEach((g) => hapusFileGambar(g.image_url));
     res.json({ message: `Alat ${nama} dihapus.` });
   } catch (err) {
     if (conn) await conn.rollback().catch(() => {});
