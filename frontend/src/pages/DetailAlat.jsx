@@ -57,8 +57,9 @@ export default function DetailAlat() {
   const satuan = alat?.unit === "buah" ? "/buah" : "/hari";
   const habis = alat?.totalReady === 0;
 
-  // Deskripsi diambil dari kolom spec_short di DB. Kalau masih kosong, jangan
-  // dikarang: tulis terus terang bahwa keterangannya belum ada.
+  // Deskripsi diambil dari kolom items.description (field `spec` di API).
+  // Kalau masih kosong, jangan dikarang: tulis terus terang bahwa
+  // keterangannya belum ada.
   const deskripsi =
     alat?.spec && alat.spec.trim() ? alat.spec : "Keterangan alat belum diisi.";
 
@@ -118,24 +119,52 @@ export default function DetailAlat() {
               <div className="alat-kepala">
                 <div className="detail-galeri">
                   <div className="detail-foto">
-                    <ItemIllustration
-                      kategori={alat.category}
-                      isPackage={alat.isPackage}
-                      nama={alat.name}
-                    />
+                    {/* Foto utama dari items.image_url. Selama staf belum
+                        mengunggah foto, ilustrasi penanda jenis alat yang
+                        tampil — bukan kotak kosong. */}
+                    {alat.imageUrl ? (
+                      <img
+                        className="detail-foto-gambar"
+                        src={alat.imageUrl}
+                        alt={alat.name}
+                      />
+                    ) : (
+                      <ItemIllustration
+                        kategori={alat.category}
+                        isPackage={alat.isPackage}
+                        nama={alat.name}
+                      />
+                    )}
                   </div>
 
-                  {/* Satu foto utama + tiga slot opsional. Slot kosong tetap
-                      ditampilkan sebagai kotak bergaris putus-putus: klien perlu
-                      melihat bahwa fotonya memang belum diisi, bukan bahwa
-                      halaman ini cuma punya satu gambar. */}
+                  {/* Foto tambahan dari item_images (urut sort_order yang diatur
+                      staf). Slot yang belum terisi tetap ditampilkan sebagai
+                      kotak bergaris putus-putus: klien perlu melihat fotonya
+                      memang belum dikirim, bukan mengira halamannya rusak.
+                      Minimal tiga slot tetap ada walau gambarnya belum ada. */}
                   <div className="detail-rol">
-                    {[2, 3, 4].map((n) => (
-                      <div key={n} className="detail-foto-kosong">
-                        <span>Foto {n}</span>
-                        <small>opsional</small>
-                      </div>
-                    ))}
+                    {[
+                      ...(alat.images ?? []),
+                      ...Array(Math.max(0, 3 - (alat.images?.length ?? 0))).fill(
+                        null
+                      ),
+                    ].map((src, i) =>
+                      src ? (
+                        <div key={src} className="detail-foto">
+                          <img
+                            className="detail-foto-gambar"
+                            src={src}
+                            alt={`${alat.name} foto ${i + 2}`}
+                            loading="lazy"
+                          />
+                        </div>
+                      ) : (
+                        <div key={`kosong-${i}`} className="detail-foto-kosong">
+                          <span>Foto {i + 2}</span>
+                          <small>opsional</small>
+                        </div>
+                      )
+                    )}
                   </div>
                 </div>
 
