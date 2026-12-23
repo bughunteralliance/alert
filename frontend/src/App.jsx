@@ -6,6 +6,7 @@
 
 import { Navigate, Routes, Route } from "react-router-dom";
 import Katalog from "./pages/Katalog";
+import DetailAlat from "./pages/DetailAlat";
 import Login from "./pages/Login";
 import Cuci from "./pages/Cuci";
 import Packing from "./pages/Packing";
@@ -23,6 +24,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Katalog />} />
+      {/* Halaman 02. Publik, sama seperti katalog: pelanggan tidak punya akun. */}
+      <Route path="/alat/:slug" element={<DetailAlat />} />
       <Route path="/login" element={<Login />} />
 
       {/* Alamat pintas modul persediaan */}

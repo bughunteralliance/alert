@@ -41,6 +41,15 @@ app.use(
 // Data alat diambil dari items.service milik Persediaan, bukan query langsung.
 app.use("/api/catalog", katalog.catalog);
 
+// Pelanggan: form halaman 03 juga publik, tanpa login.
+// Tanpa baris ini, tabel customers tidak bisa diisi siapa pun.
+app.use("/api/customers", katalog.customers);
+
+// Pesanan: halaman 03 mengirim (POST), halaman 05 cek status (GET /:kode).
+// Keduanya publik. Pesanan masuk dengan status "Menunggu Konfirmasi" dan
+// TIDAK mengunci stok - lihat kepala bookings.service.js.
+app.use("/api/bookings", katalog.bookings);
+
 // ===== Operasional (Aang) =====
 // Autentikasi staf: login, logout, cek sesi (halaman 06).
 app.use("/api/auth", autentikasi.autentikasi);

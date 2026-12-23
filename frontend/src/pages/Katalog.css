@@ -355,22 +355,41 @@
   min-height: 22px;
 }
 
-/* Stok belum tersedia: pernyataan jujur, bukan angka karangan.
-   Warna netral, bukan oranye, karena ini bukan keadaan darurat. */
-.kartu-stok {
-  color: var(--muted);
+/* Dua aksi berdampingan di dasar kartu. Tombol pilih mengambil sisa lebar
+   karena itu aksi utama; tautan detail selebar isinya supaya tidak terlihat
+   sama penting. Keduanya tetap 44px agar bisa ditekan di ponsel. */
+.kartu-aksi {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: auto;
 }
 
-.tag {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--sel);
+.kartu-tautan {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-kecil);
   color: var(--ink);
-  font-weight: 500;
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
 }
+
+.kartu-tautan:hover {
+  background: var(--sel);
+  border-color: var(--ink);
+}
+
+/* Chip label kartu (Habis pakai, Paket, Tersedia N, Habis) ada di
+   styles/base.css sebagai .lencana: halaman detail alat memakai chip yang
+   sama, dan .tag sudah dipakai Persediaan.css. */
 
 .kartu-pilih {
-  margin-top: auto;
+  flex: 1;
   min-height: 44px;
   border: 1.5px solid var(--btn);
   border-radius: var(--radius-kecil);
@@ -401,52 +420,10 @@
   background-color: var(--sel);
 }
 
-.garis-mati {
-  display: block;
-  height: 14px;
-  border-radius: 6px;
-  background: var(--sel);
-  margin: 8px 0;
-}
-
-.garis-judul {
-  width: 70%;
-  height: 22px;
-}
-
-.garis-pendek {
-  width: 45%;
-}
-
 /* ---------- Keadaan galat dan kosong ---------- */
 
-.pesan-state {
-  text-align: center;
-  padding: 48px 16px;
-  color: var(--muted);
-}
-
-.pesan-state-teks {
-  margin: 0 0 8px;
-  font-size: 16px;
-}
-
-.tombol-teks {
-  min-height: 44px;
-  padding: 8px 16px;
-  border: 0;
-  border-radius: var(--radius-kecil);
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.tombol-teks:hover {
-  background: var(--sel);
-}
+/* .garis-mati, .pesan-state, .tombol-teks pindah ke styles/base.css karena
+   dipakai juga oleh halaman detail alat. */
 
 /* ---------- Bar pilihan ---------- */
 

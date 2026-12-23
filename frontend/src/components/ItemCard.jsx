@@ -4,9 +4,13 @@
    klien. Ini keputusan tampilan, bukan sekadar hiasan: angka contoh tidak
    boleh terbaca sebagai harga resmi.
 
-   Stok belum tersedia karena tabel `stocks` belum dibuat. Yang ditampilkan
-   adalah pernyataan jujur, bukan angka yang mengarang. */
+   Stok di kartu hanya total ready semua toko, ditulis sebagai badge
+   "Tersedia N" atau "Habis". Rincian per toko plus cuci/packing tetap hanya
+   di halaman 02: angka total cukup untuk tahu perlu dibuka atau tidak, dan
+   tidak terbaca sebagai janji per toko. Badge disembunyikan kalau pembacaan
+   stok gagal (totalReady null), bukan ditulis "Habis". */
 
+import { Link } from "react-router-dom";
 import ItemIllustration from "./ItemIllustration";
 
 function rupiah(nilai) {
@@ -54,24 +58,45 @@ export default function ItemCard({ alat, dipilih, onToggle }) {
         </p>
 
         <div className="kartu-label">
-          {alat.isConsumable ? (
-            <span className="tag">Habis pakai</span>
-          ) : (
-            <span className="kartu-stok">Stok belum tersedia</span>
-          )}
+          {/* Badge stok berisi total ready semua toko. Angka "tidak diketahui"
+              (totalReady null saat pembacaan stok gagal) tidak ditampilkan sama
+              sekali — lebih baik kartu tanpa badge daripada kartu berlabel
+              "Habis" padahal stoknya cuma belum terbaca. */}
+          {typeof alat.totalReady === "number" ? (
+            alat.totalReady > 0 ? (
+              <span className="lencana lencana-tersedia">
+                Tersedia {alat.totalReady}
+              </span>
+            ) : (
+              <span className="lencana lencana-habis">Habis</span>
+            )
+          ) : null}
 
-          {alat.isPackage ? <span className="tag">Paket</span> : null}
+          {alat.isConsumable ? (
+            <span className="lencana">Habis pakai</span>
+          ) : null}
+          {alat.isPackage ? <span className="lencana">Paket</span> : null}
         </div>
 
-        <button
-          type="button"
-          className="kartu-pilih"
-          aria-pressed={dipilih ? "true" : "false"}
-          onClick={() => onToggle(alat)}
-        >
-          {dipilih ? "Dipilih" : "Pilih"}
-          <span className="sr-only"> {alat.name}</span>
-        </button>
+        {/* Dua aksi dengan tujuan berbeda, jadi dua elemen terpisah: tautan
+            untuk melihat, tombol untuk memilih. Satu elemen yang melakukan
+            dua hal membuat orang tidak bisa menebak apa yang akan terjadi. */}
+        <div className="kartu-aksi">
+          <Link className="kartu-tautan" to={`/alat/${alat.slug}`}>
+            Lihat detail
+            <span className="sr-only"> {alat.name}</span>
+          </Link>
+
+          <button
+            type="button"
+            className="kartu-pilih"
+            aria-pressed={dipilih ? "true" : "false"}
+            onClick={() => onToggle(alat)}
+          >
+            {dipilih ? "Dipilih" : "Pilih"}
+            <span className="sr-only"> {alat.name}</span>
+          </button>
+        </div>
       </div>
     </article>
   );
