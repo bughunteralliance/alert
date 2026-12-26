@@ -1,0 +1,100 @@
+/* Gaya dialog konfirmasi keluar. Semua warna lewat token DESIGN.md.
+   Tidak memakai --alert: logout bukan kondisi peringatan stok atau
+   keterlambatan, dan oranye tidak boleh menjadi warna teks. */
+
+.dkk {
+  width: min(440px, calc(100vw - 32px));
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.dkk::backdrop {
+  background: color-mix(in srgb, var(--brand) 55%, transparent);
+}
+
+.dkk-isi {
+  padding: 24px;
+}
+
+.dkk h2 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+
+.dkk-keterangan {
+  margin: 0;
+  color: var(--muted);
+}
+
+.dkk-galat {
+  margin: 14px 0 0;
+  color: var(--err);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dkk-aksi {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.dkk-batal,
+.dkk-konfirmasi {
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: var(--radius-kecil);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dkk-batal {
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.dkk-batal:hover:not(:disabled) {
+  background: var(--sel);
+}
+
+.dkk-konfirmasi {
+  border: 1.5px solid var(--err);
+  background: var(--err);
+  color: var(--bt);
+}
+
+.dkk-konfirmasi:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.dkk-batal:disabled,
+.dkk-konfirmasi:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dkk-konfirmasi[aria-busy="true"] {
+  cursor: progress;
+}
+
+@media (max-width: 480px) {
+  .dkk-isi {
+    padding: 20px;
+  }
+
+  .dkk-aksi {
+    flex-direction: column-reverse;
+  }
+
+  .dkk-batal,
+  .dkk-konfirmasi {
+    width: 100%;
+  }
+}

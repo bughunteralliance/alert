@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { keluar, sesiSaatIni } from "../api/auth";
+import DialogKonfirmasiKeluar from "../components/DialogKonfirmasiKeluar";
 import { labelPeran } from "../pages/peran";
 import "./AdminLayout.css";
 
@@ -43,6 +44,8 @@ export default function AdminLayout({ judul, peranDiizinkan = ["admin"], childre
   const [error, setError] = useState("");
   const [percobaan, setPercobaan] = useState(0);
   const [keluarProses, setKeluarProses] = useState(false);
+  const [dialogKeluar, setDialogKeluar] = useState(false);
+  const [galatKeluar, setGalatKeluar] = useState("");
 
   useEffect(() => {
     let aktif = true;
@@ -62,14 +65,27 @@ export default function AdminLayout({ judul, peranDiizinkan = ["admin"], childre
     if (sesi === null) navigate("/login", { replace: true });
   }, [sesi, navigate]);
 
-  async function onClickKeluar() {
+  function bukaDialogKeluar() {
+    setGalatKeluar("");
+    setDialogKeluar(true);
+  }
+
+  function batalKeluar() {
+    if (keluarProses) return;
+    setDialogKeluar(false);
+    setGalatKeluar("");
+  }
+
+  async function onKonfirmasiKeluar() {
+    setGalatKeluar("");
     setKeluarProses(true);
     try {
       await keluar();
+      navigate("/login", { replace: true });
     } catch {
-      // Sesi mungkin sudah habis; tetap lanjut ke halaman login.
+      setGalatKeluar("Gagal keluar. Coba lagi.");
+      setKeluarProses(false);
     }
-    navigate("/login", { replace: true });
   }
 
   if (error) {
@@ -149,7 +165,7 @@ export default function AdminLayout({ judul, peranDiizinkan = ["admin"], childre
                 <button
                   type="button"
                   className="adm-menu-link adm-menu-keluar"
-                  onClick={onClickKeluar}
+                  onClick={bukaDialogKeluar}
                   disabled={keluarProses}
                 >
                   {keluarProses ? "Keluar..." : "Keluar"}
@@ -175,7 +191,8 @@ export default function AdminLayout({ judul, peranDiizinkan = ["admin"], childre
             <button
               type="button"
               className="adm-btn adm-btn-ghost"
-              onClick={onClickKeluar}
+              onClick={bukaDialogKeluar}
+              disabled={keluarProses}
             >
               Keluar
             </button>
@@ -184,6 +201,15 @@ export default function AdminLayout({ judul, peranDiizinkan = ["admin"], childre
           children
         )}
       </div>
+
+      {dialogKeluar ? (
+        <DialogKonfirmasiKeluar
+          memproses={keluarProses}
+          galat={galatKeluar}
+          onBatal={batalKeluar}
+          onKonfirmasi={onKonfirmasiKeluar}
+        />
+      ) : null}
     </div>
   );
 }

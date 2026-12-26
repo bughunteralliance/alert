@@ -10,6 +10,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { keluar, masuk, sesiSaatIni } from "../api/auth";
+import DialogKonfirmasiKeluar from "../components/DialogKonfirmasiKeluar";
 import { labelPeran } from "./peran";
 import "./Login.css";
 
@@ -20,6 +21,7 @@ export default function Login() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [memproses, setMemproses] = useState(false);
+  const [dialogKeluar, setDialogKeluar] = useState(false);
   const [galat, setGalat] = useState("");
 
   useEffect(() => {
@@ -56,6 +58,17 @@ export default function Login() {
     }
   }
 
+  function bukaDialogKeluar() {
+    setGalat("");
+    setDialogKeluar(true);
+  }
+
+  function batalKeluar() {
+    if (memproses) return;
+    setDialogKeluar(false);
+    setGalat("");
+  }
+
   async function onKeluar() {
     setGalat("");
     setMemproses(true);
@@ -65,8 +78,9 @@ export default function Login() {
       setUser(null);
       setPassword("");
       setMemproses(false);
-    } catch (err) {
-      setGalat(err.message || "Gagal keluar. Coba lagi.");
+      setDialogKeluar(false);
+    } catch {
+      setGalat("Gagal keluar. Coba lagi.");
       setMemproses(false);
     }
   }
@@ -91,16 +105,10 @@ export default function Login() {
               {labelPeran(user.role)}).
             </p>
 
-            {galat ? (
-              <p className="login-galat" role="alert">
-                {galat}
-              </p>
-            ) : null}
-
             <button
               type="button"
               className="login-tombol"
-              onClick={onKeluar}
+              onClick={bukaDialogKeluar}
               disabled={memproses}
             >
               {memproses ? "Keluar..." : "Keluar"}
@@ -157,6 +165,15 @@ export default function Login() {
           </>
         )}
       </div>
+
+      {dialogKeluar ? (
+        <DialogKonfirmasiKeluar
+          memproses={memproses}
+          galat={galat}
+          onBatal={batalKeluar}
+          onKonfirmasi={onKeluar}
+        />
+      ) : null}
     </main>
   );
 }
