@@ -12,6 +12,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { keluar, sesiSaatIni } from "../api/auth";
+import DialogKonfirmasiKeluar from "../components/DialogKonfirmasiKeluar";
 import { labelPeran } from "../pages/peran";
 import "./StafLayout.css";
 
@@ -26,6 +27,7 @@ export default function StafLayout({
   const [status, setStatus] = useState("memuat"); // memuat | siap | terlarang | galat
   const [user, setUser] = useState(null);
   const [memproses, setMemproses] = useState(false);
+  const [dialogKeluar, setDialogKeluar] = useState(false);
   const [galat, setGalat] = useState("");
 
   // Array peran dibuat ulang tiap render oleh pemanggil, jadi dependensi
@@ -57,15 +59,26 @@ export default function StafLayout({
     };
   }, [navigate, kunciPeran]);
 
-  async function onKeluar() {
+  function bukaDialogKeluar() {
+    setGalat("");
+    setDialogKeluar(true);
+  }
+
+  function batalKeluar() {
+    if (memproses) return;
+    setDialogKeluar(false);
+    setGalat("");
+  }
+
+  async function onKonfirmasiKeluar() {
     setGalat("");
     setMemproses(true);
 
     try {
       await keluar();
       navigate("/login", { replace: true });
-    } catch (err) {
-      setGalat(err.message || "Gagal keluar. Coba lagi.");
+    } catch {
+      setGalat("Gagal keluar. Coba lagi.");
       setMemproses(false);
     }
   }
@@ -157,7 +170,7 @@ export default function StafLayout({
           <button
             type="button"
             className="staf-keluar"
-            onClick={onKeluar}
+            onClick={bukaDialogKeluar}
             disabled={memproses || !user}
           >
             {memproses ? "Keluar..." : "Keluar"}
@@ -203,15 +216,18 @@ export default function StafLayout({
             </div>
           ) : null}
 
-          {galat ? (
-            <p className="staf-galat" role="alert">
-              {galat}
-            </p>
-          ) : null}
-
           {status === "siap" ? children : null}
         </div>
       </div>
+
+      {dialogKeluar ? (
+        <DialogKonfirmasiKeluar
+          memproses={memproses}
+          galat={galat}
+          onBatal={batalKeluar}
+          onKonfirmasi={onKonfirmasiKeluar}
+        />
+      ) : null}
     </div>
   );
 }
